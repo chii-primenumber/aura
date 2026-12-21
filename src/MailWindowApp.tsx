@@ -34,6 +34,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { MailHtmlFrame } from './components/MailHtmlFrame';
 import { ScrollArea } from './components/ScrollArea';
 import { TooltipProvider } from './components/TooltipProvider';
 import { SharedPill } from './motion/primitives';
@@ -148,17 +149,6 @@ function accountTitle(acc: MailAccountPublic): string {
   return acc.displayName?.trim() || acc.email.split('@')[0] || acc.email;
 }
 
-function buildSafeHtmlDoc(html: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><style>
-    :root { color-scheme: light; }
-    body { margin: 0; padding: 14px 16px; font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif; font-size: 13.5px; line-height: 1.65; color: #1f2937; overflow-wrap: anywhere; background: #fff; }
-    img { max-width: 100%; height: auto; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-    a { color: #2563eb; }
-    blockquote { margin: 8px 0; padding-left: 12px; border-left: 3px solid #cbd5e1; color: #475569; }
-  </style></head><body>${html}</body></html>`;
-}
-
 export type MailRoute = ReturnType<typeof readInitialRoute>;
 interface EmbeddedMail {
   route: MailRoute;
@@ -227,8 +217,6 @@ export function MailWindowApp({ embedded }: { embedded?: EmbeddedMail }) {
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [readFormat, setReadFormat] = useState<MailViewMode>(() => getDefaultMailView());
   const [confirmPermanent, setConfirmPermanent] = useState<string | null>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [iframeHeight, setIframeHeight] = useState(180);
 
   // Compose state
   const [sendAccountId, setSendAccountId] = useState<string>(
@@ -502,7 +490,6 @@ export function MailWindowApp({ embedded }: { embedded?: EmbeddedMail }) {
         if (!alive) return;
         setDetail(res);
         setReadFormat(res.htmlBody && defaultViewPref === 'html' ? 'html' : 'text');
-        setIframeHeight(180);
       })
       .catch((e) => {
         if (alive) showToast(String(e));
@@ -769,39 +756,6 @@ export function MailWindowApp({ embedded }: { embedded?: EmbeddedMail }) {
       setReadFormat(detail.htmlBody && mode === 'html' ? 'html' : 'text');
     }
     showToast(mode === 'html' ? '默认打开 HTML 视图' : '默认打开纯文本视图');
-  };
-
-  // HTML iframe link interceptor + auto height
-  const handleHtmlLoad = () => {
-    const frame = iframeRef.current;
-    if (!frame) return;
-    try {
-      const doc = frame.contentDocument;
-      if (!doc) return;
-      const measure = () => {
-        const h = Math.max(doc.body?.scrollHeight ?? 0, 120);
-        setIframeHeight(h + 12);
-      };
-      measure();
-      window.setTimeout(() => {
-        if (iframeRef.current?.contentDocument === doc) measure();
-      }, 180);
-      for (const image of doc.images) {
-        if (!image.complete) image.addEventListener('load', measure, { once: true });
-      }
-      doc.addEventListener('click', (ev) => {
-        const target = ev.target as Element | null;
-        const anchor = target?.closest('a[href]') as HTMLAnchorElement | null;
-        if (!anchor) return;
-        const href = anchor.getAttribute('href') || '';
-        if (href) {
-          ev.preventDefault();
-          void openMailExternalUrl(href);
-        }
-      });
-    } catch {
-      // Cross-origin fallback
-    }
   };
 
   // Settings form handlers
@@ -2003,15 +1957,7 @@ export function MailWindowApp({ embedded }: { embedded?: EmbeddedMail }) {
                   )}
 
                   {readFormat === 'html' && detail.htmlBody ? (
-                    <iframe
-                      ref={iframeRef}
-                      title="邮件正文"
-                      sandbox="allow-same-origin"
-                      className="mail-html-frame"
-                      style={{ height: iframeHeight }}
-                      srcDoc={buildSafeHtmlDoc(detail.htmlBody)}
-                      onLoad={handleHtmlLoad}
-                    />
+                    <MailHtmlFrame html={detail.htmlBody} />
                   ) : (
                     <div
                       className="rounded-2xl p-4 mail-text-body"

@@ -19,7 +19,7 @@ while True:
         break
     pos = data.index(b'AURAPKG1', pos+1)
 manifest = json.loads(data[start:start+length])
-assert manifest['version'] == version == '1.0.0'
+assert manifest['version'] == version
 assert [entry['name'] for entry in manifest['files']] == [
     'Aura.exe', 'AuraFoldersMenu.dll', 'AuraFoldersMenu.msix', 'AuraFoldersMenu.cer']
 for entry in manifest['files']:

@@ -104,7 +104,7 @@ export async function getInstallerEnv(): Promise<InstallerEnv> {
   const defaultDir = 'C:\\Users\\Carry\\AppData\\Local\\Programs\\Aura';
 
   return {
-    version: '1.0.0',
+    version: '1.0.0-a',
     mode,
     defaultDir,
     existingInstall:

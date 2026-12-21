@@ -500,7 +500,7 @@ export const InstallerApp: React.FC = () => {
         <div className="installer-brand-strip">
           <AuraBrandIcon palette={iconPalette} size={24} />
           <span className="installer-brand-name">Aura</span>
-          <span className="installer-version-pill">v{env?.version ?? '1.0.0'}</span>
+          <span className="installer-version-pill">v{env?.version ?? '1.0.0-a'}</span>
         </div>
 
         <div className="installer-window-controls">
@@ -619,13 +619,13 @@ export const InstallerApp: React.FC = () => {
                             ? env.existingInstall.version === env.version
                               ? `已安装 v${env.existingInstall.version} · 覆盖修复`
                               : `已安装 v${env.existingInstall.version} · 更新至 v${env.version}`
-                            : `已安装 · 更新至 v${env?.version ?? '1.0.0'}`}
+                            : `已安装 · 更新至 v${env?.version ?? '1.0.0-a'}`}
                         </span>
                       </>
                     ) : (
                       <>
                         <Sparkles size={13} />
-                        <span>v{env?.version ?? '1.0.0'} · Windows 11</span>
+                        <span>v{env?.version ?? '1.0.0-a'} · Windows 11</span>
                       </>
                     )}
                   </span>

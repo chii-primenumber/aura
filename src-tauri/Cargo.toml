@@ -1,6 +1,6 @@
 [package]
 name = "aura-folders"
-version = "1.0.0"
+version = "1.0.0-a"
 description = "Silky smartphone-style desktop folders for Windows 11"
 edition = "2021"
 

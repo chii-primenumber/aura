@@ -763,9 +763,11 @@ fn send_imap_id<T: Read + Write>(
     filter_id: &Arc<AtomicBool>,
 ) {
     filter_id.store(true, Ordering::SeqCst);
-    let _ = session.run_command_and_read_response(
-        r#"ID ("name" "Aura" "version" "1.0.0" "vendor" "Aura")"#,
-    );
+    let _ = session.run_command_and_read_response(concat!(
+        r#"ID ("name" "Aura" "version" ""#,
+        env!("CARGO_PKG_VERSION"),
+        r#"" "vendor" "Aura")"#
+    ));
     filter_id.store(false, Ordering::SeqCst);
 }
 

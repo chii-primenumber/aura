@@ -2080,6 +2080,7 @@ body,
 }
 
 .mail-html-frame {
+  flex-shrink: 0;
   width: 100%;
   min-height: 140px;
   border: 0;
