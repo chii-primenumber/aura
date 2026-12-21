@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+ xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+ xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+ xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+ xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+ xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+ IgnorableNamespaces="uap uap3 uap10 desktop4 desktop5 com rescap">
+ <Identity Name="AuraFolders.DesktopMenu" Publisher="CN=AuraFolders" Version="1.0.0.1" ProcessorArchitecture="x64"/>
+ <Properties>
+  <DisplayName>AuraFolders</DisplayName><PublisherDisplayName>AuraFolders</PublisherDisplayName>
+  <Logo>Assets\Store.png</Logo>
+  <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+ </Properties>
+ <Resources><Resource Language="zh-CN"/></Resources>
+ <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
+ <Applications>
+  <Application Id="AuraFolders" Executable="Aura.exe" uap10:RuntimeBehavior="win32App" uap10:TrustLevel="mediumIL">
+   <uap:VisualElements DisplayName="Aura" Description="Aura" AppListEntry="none" BackgroundColor="transparent" Square150x150Logo="Assets\Large.png" Square44x44Logo="Assets\Small.png"/>
+   <Extensions>
+    <com:Extension Category="windows.comServer">
+     <com:ComServer>
+      <com:SurrogateServer DisplayName="AuraFolders">
+       <com:Class Id="3E16752B-A1E0-4D89-A9D7-986DA60DD730" Path="AuraFoldersMenu.dll" ThreadingModel="STA"/>
+      </com:SurrogateServer>
+     </com:ComServer>
+    </com:Extension>
+    <desktop4:Extension Category="windows.fileExplorerContextMenus">
+     <desktop4:FileExplorerContextMenus>
+      <desktop5:ItemType Type="Directory\Background">
+       <desktop5:Verb Id="AuraFolders" Clsid="3E16752B-A1E0-4D89-A9D7-986DA60DD730"/>
+      </desktop5:ItemType>
+     </desktop4:FileExplorerContextMenus>
+    </desktop4:Extension>
+   </Extensions>
+  </Application>
+ </Applications>
+ <Capabilities><uap3:Capability Name="userNotificationListener"/><rescap:Capability Name="runFullTrust"/><rescap:Capability Name="unvirtualizedResources"/></Capabilities>
+</Package>
+

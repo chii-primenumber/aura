@@ -62,15 +62,18 @@ export function AutoHeight({
 }
 
 export function SpringNumber({
+  shared,
   value,
   className,
 }: {
+  shared?: string;
   value: string | number;
   className?: string;
 }) {
   const chars = String(value).split('');
   return (
     <span
+      data-shared={shared}
       className={className}
       style={{
         display: 'inline-flex',

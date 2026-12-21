@@ -1,0 +1,598 @@
+@import "../styles.css";
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+.installer-stage-preview {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(60% 55% at 22% 18%, color-mix(in srgb, var(--md-sys-color-primary-container) 55%, transparent), transparent 72%),
+    radial-gradient(50% 50% at 84% 82%, color-mix(in srgb, var(--md-sys-color-tertiary-container) 48%, transparent), transparent 74%),
+    var(--md-sys-color-surface-dim);
+}
+
+.installer-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  overflow: hidden;
+  transition: background-color 0.24s var(--m3e-ease-effects), color 0.24s var(--m3e-ease-effects);
+}
+
+.installer-stage-preview .installer-shell {
+  width: 580px;
+  height: 600px;
+  border-radius: 28px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.22),
+    0 6px 18px rgba(0, 0, 0, 0.10),
+    inset 0 1px 0 color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent);
+}
+
+/* Subtle Material You ambient wash at top of window */
+.installer-ambient-glow {
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  width: 440px;
+  height: 240px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--md-sys-color-primary-container) 62%, transparent) 0%,
+    transparent 72%
+  );
+  pointer-events: none;
+  opacity: 0.72;
+  transition: background 0.32s var(--m3e-ease-effects);
+}
+
+:root[data-md-tone="dark"] .installer-ambient-glow {
+  opacity: 0.42;
+}
+
+/* Top custom titlebar */
+.installer-titlebar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  padding: 0 14px 0 20px;
+  flex-shrink: 0;
+}
+
+.installer-brand-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.installer-brand-name {
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--md-sys-color-on-surface);
+}
+
+.installer-version-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.installer-window-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.installer-win-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.installer-win-close:hover:not(:disabled) {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+/* Stepper */
+.installer-stepper-wrap {
+  position: relative;
+  z-index: 5;
+  padding: 0 24px 10px;
+  flex-shrink: 0;
+}
+
+.installer-stepper {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--md-sys-color-surface-container);
+}
+
+.installer-step-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--md-sys-color-on-surface-variant);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.18s var(--m3e-ease-effects);
+}
+
+.installer-step-btn:disabled {
+  cursor: default;
+}
+
+.installer-step-btn.is-active {
+  color: var(--md-sys-color-on-secondary-container);
+  font-weight: 620;
+}
+
+.installer-step-btn.is-done {
+  color: var(--md-sys-color-primary);
+}
+
+.installer-step-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Main viewport */
+.installer-main {
+  position: relative;
+  z-index: 5;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 24px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.installer-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Hero section */
+.installer-hero {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 6px 0;
+}
+
+.installer-hero-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 102px;
+  height: 102px;
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 55%, var(--md-sys-color-surface-container-low));
+  box-shadow:
+    0 12px 30px color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.installer-hero-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--md-sys-color-on-surface);
+}
+
+.installer-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 560;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.installer-feature-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.installer-feature-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 10px;
+  border-radius: 22px;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+}
+
+.installer-feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.installer-feature-label {
+  font-size: 12.5px;
+  font-weight: 580;
+  letter-spacing: 0.005em;
+}
+
+.installer-existing-pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 18px;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  text-align: left;
+}
+
+.installer-mono-path {
+  font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
+  font-size: 11.5px;
+  color: var(--md-sys-color-on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Section cards */
+.installer-section-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  color: var(--md-sys-color-primary);
+  padding: 0 4px 6px;
+}
+
+.installer-path-card {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.installer-path-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.installer-path-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  font-size: 12.5px;
+  font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
+  padding: 0 13px;
+}
+
+.installer-path-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Toggle rows inside MD3 card */
+.installer-toggle-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s var(--m3e-ease-effects);
+}
+
+.installer-toggle-row:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 4.5%, transparent);
+}
+
+.installer-toggle-row:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.installer-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.installer-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface-variant);
+  flex-shrink: 0;
+  transition: background-color 0.2s var(--m3e-ease-effects), color 0.2s var(--m3e-ease-effects);
+}
+
+.installer-toggle-row[aria-checked="true"] .installer-row-icon {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.installer-toggle-row.is-danger[aria-checked="true"] .installer-row-icon {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+.installer-row-title {
+  font-size: 13.5px;
+  font-weight: 560;
+  color: var(--md-sys-color-on-surface);
+}
+
+.installer-row-meta {
+  font-size: 11.5px;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.installer-divider {
+  height: 1px;
+  margin-inline: 14px;
+}
+
+/* Installing progress stage */
+.installer-progress-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+
+.installer-progress-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-radius: 24px;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.installer-progress-percent {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--md-sys-color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.installer-progress-track {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+.installer-progress-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--md-sys-color-primary);
+  overflow: hidden;
+}
+
+.installer-progress-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  animation: installer-sheen 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes installer-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.installer-stage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.installer-stage-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 540;
+  color: var(--md-sys-color-on-surface-variant);
+  background: transparent;
+  transition: background-color 0.2s var(--m3e-ease-effects), color 0.2s var(--m3e-ease-effects);
+}
+
+.installer-stage-item.is-active {
+  background: color-mix(in srgb, var(--md-sys-color-primary-container) 54%, var(--md-sys-color-surface-container-low));
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
+}
+
+.installer-stage-item.is-done {
+  color: var(--md-sys-color-on-surface);
+}
+
+.installer-stage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--md-sys-color-outline-variant);
+}
+
+.installer-spin {
+  animation: installer-spin 0.9s linear infinite;
+}
+
+@keyframes installer-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Complete badge */
+.installer-done-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--md-sys-color-primary) 38%, transparent),
+    0 0 0 4px var(--md-sys-color-surface-container-high);
+}
+
+/* Danger button variant matching MD3 error tokens */
+.md3-btn-danger {
+  background: var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error);
+}
+.md3-btn-danger:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.md3-btn-danger-text {
+  background: transparent;
+  color: var(--md-sys-color-error);
+  padding: 0 14px;
+}
+.md3-btn-danger-text:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--md-sys-color-error) 10%, transparent);
+}
+
+/* Footer bar */
+.installer-footer {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 24px 20px;
+  flex-shrink: 0;
+}
+
+.installer-footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.installer-warning-box {
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+  text-align: left;
+  width: 100%;
+}

@@ -5,13 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
+    "build:installer": "powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1",
+    "test": "node --test tests/layout.test.mjs tests/md3Theme.test.mjs tests/cabinet.test.mjs tests/finder.test.mjs tests/smartSort.test.mjs tests/widgetRegistry.test.mjs tests/weather.test.mjs tests/displays.test.mjs tests/overlay.test.mjs tests/expressiveShape.test.mjs tests/lunar.test.mjs tests/planner.test.mjs tests/plannerStore.test.mjs tests/customExtensions.test.mjs tests/mailLinks.test.mjs",
     "tauri": "tauri"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.5.0",
     "lucide-react": "^0.511.0",
     "motion": "^12.12.1",
+    "pinyin-pro": "^3.29.5",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

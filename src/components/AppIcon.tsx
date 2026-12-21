@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { AppWindow, FileText, Folder, Globe } from 'lucide-react';
+import { AppWindow, FileText, Folder, Globe, Pin } from 'lucide-react';
 import { FolderItem } from '../types';
 import { SPRINGS } from '../motion/tokens';
 
@@ -8,27 +8,43 @@ interface AppIconProps {
   item: FolderItem;
   size: number;
   layoutId?: string;
+  enableLayout?: boolean;
   showLabel?: boolean;
+  labelOpacity?: number;
+  compactLabel?: boolean;
+  showPinBadge?: boolean;
+  dataFolderIconId?: string;
+  labelMaxWidth?: number;
   labelColor?: string;
   interactive?: boolean;
   onClick?: (e: React.MouseEvent) => void;
   onContextMenu?: (e: React.MouseEvent) => void;
+  onPointerDown?: (e: React.PointerEvent) => void;
 }
 
-export const AppIcon: React.FC<AppIconProps> = ({
+export const AppIcon: React.FC<AppIconProps> = React.memo(({
   item,
   size,
   layoutId,
+  enableLayout = false,
   showLabel = false,
+  labelOpacity = 1,
+  compactLabel = false,
+  showPinBadge = false,
+  dataFolderIconId,
+  labelMaxWidth,
   labelColor = 'rgba(255,255,255,0.96)',
   interactive = true,
   onClick,
   onContextMenu,
+  onPointerDown,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const [launched, setLaunched] = useState(false);
 
   const radius = Math.max(4, Math.round(size * 0.24));
+  // On the desktop, keep the launch target fixed while its artwork scales.
+  const direct = interactive && !showLabel;
 
   const Fallback =
     item.kind === 'folder'
@@ -49,29 +65,40 @@ export const AppIcon: React.FC<AppIconProps> = ({
   return (
     <motion.div
       layoutId={layoutId}
-      layout="position"
+      layout={enableLayout ? 'position' : undefined}
       transition={SPRINGS.folder}
-      whileHover={interactive ? { scale: 1.07, y: -1.5 } : undefined}
-      whileTap={interactive ? { scale: 0.88 } : undefined}
+      whileHover={interactive ? 'iconHover' : undefined}
+      whileTap={interactive ? 'iconPress' : undefined}
       onClick={handleClick}
       onContextMenu={onContextMenu}
-      title={interactive ? item.name : undefined}
+      onPointerDown={onPointerDown}
+      data-folder-icon-id={dataFolderIconId}
+      aria-label={item.name}
       className="relative flex flex-col items-center justify-center select-none"
       style={{
+        width: direct ? size : undefined,
+        height: direct ? size : undefined,
         cursor: interactive ? 'pointer' : 'inherit',
-        willChange: 'transform',
       }}
     >
-      <div
+      <motion.div
+        data-icon-glyph
+        data-flip-glyph-id={item.id}
+        variants={interactive ? {
+          iconHover: { scale: 1.07, y: -1.5 },
+          iconPress: { scale: 0.88 },
+        } : undefined}
+        transition={SPRINGS.folder}
         className="relative flex items-center justify-center overflow-hidden"
         style={{
+          pointerEvents: direct ? 'none' : undefined,
           width: size,
           height: size,
           borderRadius: radius,
           filter:
             size >= 28
-              ? 'drop-shadow(0 4px 10px rgba(0, 0, 0, 0.22))'
-              : 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18))',
+              ? 'drop-shadow(0 2.5px 6px rgba(0, 0, 0, 0.24))'
+              : 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28))',
         }}
       >
         {item.iconUrl && !imgFailed ? (
@@ -112,15 +139,43 @@ export const AppIcon: React.FC<AppIconProps> = ({
             className="pointer-events-none absolute inset-0 rounded-xl bg-white"
           />
         )}
-      </div>
+
+        {/* Subtle spatial-memory pin badge */}
+        {showPinBadge && item.pinned && size >= 28 && (
+          <span
+            aria-label="已固定位置"
+            className="pointer-events-none absolute right-0.5 top-0.5 flex h-[15px] w-[15px] items-center justify-center rounded-full shadow-sm"
+            style={{
+              background: 'color-mix(in srgb, var(--md-sys-color-primary-container) 92%, white)',
+              color: 'var(--md-sys-color-on-primary-container)',
+            }}
+          >
+            <Pin size={9} strokeWidth={2.5} className="rotate-45" />
+          </span>
+        )}
+      </motion.div>
 
       {showLabel && (
         <span
-          className="mt-1.5 w-full truncate text-center text-[12px] font-medium leading-tight tracking-tight"
+          data-icon-label
+          className={
+            compactLabel
+              ? 'mt-[3px] w-full truncate text-center text-[11px] font-semibold leading-[1.2]'
+              : 'mt-1.5 w-full truncate text-center text-[13px] font-semibold leading-[17px]'
+          }
           style={{
             color: labelColor,
-            textShadow: '0 1px 4px rgba(0, 0, 0, 0.45)',
-            maxWidth: Math.max(72, size + 24),
+            fontFamily: '"Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif',
+            opacity: labelOpacity,
+            transition: labelOpacity === 0 ? 'none' : 'opacity 140ms ease-out',
+            textShadow:
+              labelColor.startsWith('rgba(15') ||
+              labelColor.startsWith('rgba(18') ||
+              labelColor.startsWith('#0') ||
+              labelColor.startsWith('#1')
+                ? 'none'
+                : '0 1px 2px rgba(0,0,0,0.65)',
+            maxWidth: labelMaxWidth ?? Math.max(72, size + 24),
           }}
         >
           {item.name}
@@ -128,4 +183,4 @@ export const AppIcon: React.FC<AppIconProps> = ({
       )}
     </motion.div>
   );
-};
+});
