@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Aura — Windows 11 桌面文件夹、效率组件与动态壁纸工作台</title>
+  <title>Aura — Windows 11 Desktop Workspace, Folders &amp; Widgets</title>
   <meta name="description" content="Aura is a local-first Windows 11 desktop workspace app with folders, mapped file cabinets, widgets, global search, notification center, and optional Google Calendar & Tasks sync." />
   <link rel="stylesheet" href="aura-site.css" />
   <script>
@@ -99,24 +99,24 @@
       </div>
       <div class="bento">
         <article class="glass-card bento-item">
-          <span class="bento-tag">桌面整理</span>
-          <h3>文件夹、映射文件柜与多屏布局</h3>
-          <p>支持大/小文件夹、独立图标与映射目录文件柜。文件柜保存引用而不移动原文件；支持按显示器保存和切换多套桌面布局，按住 Ctrl 可跨屏复制卡片。</p>
+          <span class="bento-tag">Desktop Organization · 桌面整理</span>
+          <h3>Desktop Folders, File Cabinets &amp; Multi-Monitor Layouts</h3>
+          <p>支持大/小文件夹、独立图标与映射目录文件柜，不移动原文件即可高效收纳；支持多显示器桌面布局保存与切换。Organize apps and mapped folders cleanly on Windows 11 without modifying original files.</p>
         </article>
         <article class="glass-card bento-item">
-          <span class="bento-tag">效率检索</span>
-          <h3>智能文件管理与全局拼音搜索</h3>
-          <p>按来源、近 7 天、未收纳、大文件与疑似重复筛选下载/桌面/文档目录；按 Ctrl + Alt + 空格随时用中文或拼音首字母秒找应用、文件、日程与待办。</p>
+          <span class="bento-tag">Search &amp; Files · 效率检索</span>
+          <h3>Smart File Manager &amp; Global Search</h3>
+          <p>按来源、近 7 天、未收纳与大文件筛选常用目录；按 Ctrl + Alt + 空格用中文或拼音快速查找应用、文件、日程与待办。Filter downloads/desktop files and launch apps or schedule items instantly.</p>
         </article>
         <article class="glass-card bento-item">
-          <span class="bento-tag">材质引擎</span>
-          <h3>动态壁纸取色与六种表面材质</h3>
-          <p>自动提取当前显示器的壁纸主色生成 Material Design 3 主题；内置液态玻璃、纯透、经典磨砂、Material 3、极光与彩瓷，圆角、模糊与透明度可自由细调。</p>
+          <span class="bento-tag">Dynamic Material · 材质引擎</span>
+          <h3>Dynamic Wallpaper Colors &amp; Six Surface Materials</h3>
+          <p>依据当前显示器壁纸自动生成 Material Design 3 动态配色，提供液态玻璃、纯透、磨砂、Material 3、极光与彩瓷六种材质。Adaptive Material Design 3 theming extracted from your active wallpaper.</p>
         </article>
         <article class="glass-card bento-item">
-          <span class="bento-tag">提醒与收件箱</span>
-          <h3>通知中心与 IMAP 邮箱组件</h3>
-          <p>集中呈现日程、待办、邮件与可选 Windows 实时通知（支持会话级勿扰联动）；邮箱支持 QQ、163、126、Gmail 应用专用密码、iCloud、阿里云与自定义 IMAP/SMTP。</p>
+          <span class="bento-tag">Widgets &amp; Inbox · 提醒组件</span>
+          <h3>Calendar, To-Do, Notification Center &amp; IMAP Mail</h3>
+          <p>内置日历、待办、天气、音乐、系统监控、控制中心、通知中心与本地 IMAP 邮箱组件，减少日常桌面打扰。All-in-one desktop productivity widgets running locally on your PC.</p>
         </article>
       </div>
     </section>
@@ -126,23 +126,23 @@
         <span class="bento-tag">Google API Compliance · 本地直连同步</span>
         <h3>可选的 Google 日历与任务双向同步 / Optional Google Calendar &amp; Tasks Sync</h3>
         <p>
-          Aura 默认可完全离线使用。当用户主动连接 Google 账号时，Aura 仅通过官方 OAuth 2.0（PKCE + 本机回环回调）在用户电脑与 Google API 之间直接加密通信，不经由任何开发者服务器：
+          Aura works completely offline by default. When a user voluntarily connects their Google account, Aura uses official Google OAuth 2.0 (PKCE + localhost loopback) to sync directly between the user's Windows PC and Google APIs, with no remote developer server. Aura 默认可完全离线使用，连接 Google 账号后仅在用户本机与 Google API 之间直接加密同步：
         </p>
         <div class="scope-list">
           <div class="scope-pill">
-            <strong>Google Calendar 主日历</strong>
+            <strong>Google Calendar (Primary Calendar)</strong>
             <code>calendar.events.owned</code>
-            <p style="margin:6px 0 0;color:var(--md-on-surface-muted)">在 Aura 桌面日历组件中读取、创建、编辑与同步个人日程。</p>
+            <p style="margin:6px 0 0;color:var(--md-on-surface-muted)">Read, create, edit, and sync personal events in Aura's desktop Calendar widget. 在桌面日历组件中双向同步个人日程。</p>
           </div>
           <div class="scope-pill">
-            <strong>Google Tasks 默认清单</strong>
+            <strong>Google Tasks (Default List)</strong>
             <code>tasks</code>
-            <p style="margin:6px 0 0;color:var(--md-on-surface-muted)">在 Aura 桌面待办组件中同步任务标题、截止日期与完成状态。</p>
+            <p style="margin:6px 0 0;color:var(--md-on-surface-muted)">Read, create, complete, and sync tasks in Aura's desktop To-Do widget. 在桌面待办组件中同步任务与完成状态。</p>
           </div>
           <div class="scope-pill">
-            <strong>本地 DPAPI 加密与有限使用</strong>
+            <strong>Local DPAPI Encryption &amp; Limited Use</strong>
             <code>openid · email · profile</code>
-            <p style="margin:6px 0 0;color:var(--md-on-surface-muted)">令牌仅以 Windows DPAPI 加密存放在用户本机，严格遵守 Google API Services User Data Policy（Limited Use）。</p>
+            <p style="margin:6px 0 0;color:var(--md-on-surface-muted)">Tokens stay encrypted locally via Windows DPAPI, adhering strictly to Google API Services User Data Policy (Limited Use).</p>
           </div>
         </div>
         <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;">
