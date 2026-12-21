@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-material="liquid">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aura — Windows 11 桌面文件夹、效率组件与动态壁纸工作台</title>
+  <meta name="description" content="Aura is a local-first Windows 11 desktop workspace app with folders, mapped file cabinets, widgets, global search, notification center, and optional Google Calendar & Tasks sync." />
+  <link rel="stylesheet" href="aura-site.css" />
+  <script>
+    (function () {
+      var saved = localStorage.getItem('aura-site-theme');
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+</head>
+<body>
+  <div class="aura-wallpaper" aria-hidden="true">
+    <div class="aura-orb o1"></div>
+    <div class="aura-orb o2"></div>
+    <div class="aura-orb o3"></div>
+  </div>
+
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <a class="brand" href="https://aura.chiiking.com/">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Aura</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="#showcase">界面预览</a>
+        <a class="nav-link" href="#features">核心功能</a>
+        <a class="nav-link" href="#google-sync">Google 同步</a>
+        <a class="nav-link" href="privacy.html">隐私权政策</a>
+        <a class="nav-link" href="terms.html">服务条款</a>
+      </nav>
+      <div class="topbar-controls">
+        <button type="button" class="icon-pill" id="themeToggle" aria-label="切换深浅色">深浅色</button>
+        <a class="icon-pill" href="https://github.com/chii-primenumber/aura">GitHub</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="wrap">
+    <section class="hero reveal is-in">
+      <div class="hero-badge">
+        <span class="palette-dots" aria-hidden="true">
+          <i style="background:#e06b63"></i>
+          <i style="background:#2d5dc9"></i>
+          <i style="background:#8a6ee8"></i>
+        </span>
+        <span>Windows 11 x64 · v1.0.0 正式版</span>
+      </div>
+
+      <h1>Aura</h1>
+      <p class="hero-lead">把常用文件、今天的日程、待办清单与正在播放的音乐，轻盈安放在 Windows 11 桌面上。</p>
+      <p class="hero-en">
+        Aura is a local-first Windows 11 desktop workspace application featuring mobile-style app folders, mapped file cabinets, smart file organizer, global pinyin search, notification center, and productivity widgets with optional Google Calendar &amp; Google Tasks sync.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-filled" href="https://github.com/chii-primenumber/aura/releases/latest">下载 Aura 1.0.0 安装包</a>
+        <a class="btn btn-tonal" href="https://github.com/chii-primenumber/aura">查看开源仓库</a>
+        <a class="btn btn-glass" href="privacy.html">Privacy Policy / 隐私权政策</a>
+      </div>
+
+      <div class="segment-bar" role="tablist" aria-label="体验 Aura 表面材质" id="materialBar">
+        <span class="segment-pill" id="materialPill" aria-hidden="true"></span>
+        <button type="button" class="segment-btn" role="tab" aria-selected="true" data-mat="liquid">液态玻璃</button>
+        <button type="button" class="segment-btn" role="tab" aria-selected="false" data-mat="clear">纯透</button>
+        <button type="button" class="segment-btn" role="tab" aria-selected="false" data-mat="m3">Material 3</button>
+      </div>
+
+      <div class="glass-card stage-card" id="showcase">
+        <div class="stage-tabs" role="tablist" aria-label="功能界面预览" id="stageTabs">
+          <button type="button" class="stage-tab" role="tab" aria-selected="true" data-idx="0">桌面组件</button>
+          <button type="button" class="stage-tab" role="tab" aria-selected="false" data-idx="1">外观与材质</button>
+          <button type="button" class="stage-tab" role="tab" aria-selected="false" data-idx="2">收起侧边栏</button>
+          <button type="button" class="stage-tab" role="tab" aria-selected="false" data-idx="3">智能文件管理</button>
+          <button type="button" class="stage-tab" role="tab" aria-selected="false" data-idx="4">全局搜索</button>
+          <button type="button" class="stage-tab" role="tab" aria-selected="false" data-idx="5">通知中心</button>
+          <button type="button" class="stage-tab" role="tab" aria-selected="false" data-idx="6">首次引导</button>
+        </div>
+
+        <div class="stage-viewport" id="stageViewport">
+          <img id="stageImg" src="screens/widgets.png" alt="Aura 桌面上的日历、清单、音乐、便签、监控与控制中心" />
+        </div>
+        <div class="stage-caption">
+          <span id="stageTitle"><strong>桌面组件生态</strong> · 日历、待办、音乐、备忘录、系统监控与控制中心统一对齐桌面网格</span>
+          <span id="stageIndex">1 / 7</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block reveal" id="features">
+      <div class="section-head">
+        <h2>为 Windows 11 打造的桌面空间</h2>
+        <p>与系统壁纸自然融合，所有交互保持低阻尼、低打扰与本地优先。</p>
+      </div>
+      <div class="bento">
+        <article class="glass-card bento-item">
+          <span class="bento-tag">桌面整理</span>
+          <h3>文件夹、映射文件柜与多屏布局</h3>
+          <p>支持大/小文件夹、独立图标与映射目录文件柜。文件柜保存引用而不移动原文件；支持按显示器保存和切换多套桌面布局，按住 Ctrl 可跨屏复制卡片。</p>
+        </article>
+        <article class="glass-card bento-item">
+          <span class="bento-tag">效率检索</span>
+          <h3>智能文件管理与全局拼音搜索</h3>
+          <p>按来源、近 7 天、未收纳、大文件与疑似重复筛选下载/桌面/文档目录；按 Ctrl + Alt + 空格随时用中文或拼音首字母秒找应用、文件、日程与待办。</p>
+        </article>
+        <article class="glass-card bento-item">
+          <span class="bento-tag">材质引擎</span>
+          <h3>动态壁纸取色与六种表面材质</h3>
+          <p>自动提取当前显示器的壁纸主色生成 Material Design 3 主题；内置液态玻璃、纯透、经典磨砂、Material 3、极光与彩瓷，圆角、模糊与透明度可自由细调。</p>
+        </article>
+        <article class="glass-card bento-item">
+          <span class="bento-tag">提醒与收件箱</span>
+          <h3>通知中心与 IMAP 邮箱组件</h3>
+          <p>集中呈现日程、待办、邮件与可选 Windows 实时通知（支持会话级勿扰联动）；邮箱支持 QQ、163、126、Gmail 应用专用密码、iCloud、阿里云与自定义 IMAP/SMTP。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block reveal" id="google-sync">
+      <div class="glass-card bento-item wide">
+        <span class="bento-tag">Google API Compliance · 本地直连同步</span>
+        <h3>可选的 Google 日历与任务双向同步 / Optional Google Calendar &amp; Tasks Sync</h3>
+        <p>
+          Aura 默认可完全离线使用。当用户主动连接 Google 账号时，Aura 仅通过官方 OAuth 2.0（PKCE + 本机回环回调）在用户电脑与 Google API 之间直接加密通信，不经由任何开发者服务器：
+        </p>
+        <div class="scope-list">
+          <div class="scope-pill">
+            <strong>Google Calendar 主日历</strong>
+            <code>calendar.events.owned</code>
+            <p style="margin:6px 0 0;color:var(--md-on-surface-muted)">在 Aura 桌面日历组件中读取、创建、编辑与同步个人日程。</p>
+          </div>
+          <div class="scope-pill">
+            <strong>Google Tasks 默认清单</strong>
+            <code>tasks</code>
+            <p style="margin:6px 0 0;color:var(--md-on-surface-muted)">在 Aura 桌面待办组件中同步任务标题、截止日期与完成状态。</p>
+          </div>
+          <div class="scope-pill">
+            <strong>本地 DPAPI 加密与有限使用</strong>
+            <code>openid · email · profile</code>
+            <p style="margin:6px 0 0;color:var(--md-on-surface-muted)">令牌仅以 Windows DPAPI 加密存放在用户本机，严格遵守 Google API Services User Data Policy（Limited Use）。</p>
+          </div>
+        </div>
+        <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;">
+          <a class="btn btn-tonal" href="privacy.html">阅读隐私权政策 / Privacy Policy</a>
+          <a class="btn btn-glass" href="terms.html">阅读服务条款 / Terms of Service</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>© 2026 Aura · Support: <a href="mailto:yangbabachii@gmail.com">yangbabachii@gmail.com</a></div>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;">
+        <a href="https://aura.chiiking.com/">首页 / Home</a>
+        <a href="privacy.html">隐私权政策 / Privacy Policy</a>
+        <a href="terms.html">服务条款 / Terms of Service</a>
+        <a href="https://github.com/chii-primenumber/aura">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeBtn = document.getElementById('themeToggle');
+      function syncThemeLabel() {
+        var dark = root.dataset.theme === 'dark';
+        themeBtn.textContent = dark ? '浅色外观' : '深色外观';
+      }
+      syncThemeLabel();
+      themeBtn.addEventListener('click', function () {
+        var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        localStorage.setItem('aura-site-theme', next);
+        syncThemeLabel();
+      });
+
+      // Sliding spring indicator for Material segmented control
+      var bar = document.getElementById('materialBar');
+      var pill = document.getElementById('materialPill');
+      var matBtns = Array.from(bar.querySelectorAll('.segment-btn'));
+      function movePill(btn) {
+        pill.style.width = btn.offsetWidth + 'px';
+        pill.style.transform = 'translate3d(' + (btn.offsetLeft - 4) + 'px, 0, 0)';
+      }
+      movePill(matBtns[0]);
+      window.addEventListener('resize', function () {
+        var active = matBtns.find(function (b) { return b.getAttribute('aria-selected') === 'true'; });
+        if (active) movePill(active);
+      });
+      matBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          matBtns.forEach(function (b) { b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+          root.dataset.material = btn.dataset.mat;
+          movePill(btn);
+        });
+      });
+
+      // Interactive screenshot gallery with optical blur crossfade
+      var slides = [
+        { src: 'screens/widgets.png', title: '桌面组件生态', desc: '日历、待办、音乐、备忘录、系统监控与控制中心统一对齐桌面网格' },
+        { src: 'screens/appearance.png', title: '外观与材质设置', desc: '六种表面材质、动态壁纸主色提取，圆角/模糊/透明度逐项微调' },
+        { src: 'screens/compact.png', title: '临界阻尼可收起侧边栏', desc: '七页设置支持文字+图标或极简图标侧栏，无明显回弹丝滑过渡' },
+        { src: 'screens/files.png', title: '智能文件管理', desc: '按位置、类型、近 7 天、未收纳与疑似重复批量整理并收纳进文件柜' },
+        { src: 'screens/search.png', title: '全局拼音搜索', desc: 'Ctrl + Alt + 空格唤出，支持中文与拼音首字母定位应用、文件与日程' },
+        { src: 'screens/inbox.png', title: '通知中心与勿扰联动', desc: '集中查看 Aura 与 Windows 通知，会话级实时接收并自动恢复系统勿扰' },
+        { src: 'screens/guide.png', title: '首次启动分步引导', desc: '一键登录 Google 同步日历待办，并按邮箱服务商提供 IMAP 授权码直达步骤' }
+      ];
+      var tabs = Array.from(document.querySelectorAll('#stageTabs .stage-tab'));
+      var viewport = document.getElementById('stageViewport');
+      var img = document.getElementById('stageImg');
+      var titleEl = document.getElementById('stageTitle');
+      var idxEl = document.getElementById('stageIndex');
+      var currentIdx = 0, swapTimer = 0;
+
+      function selectSlide(idx) {
+        if (idx === currentIdx) return;
+        currentIdx = idx;
+        tabs.forEach(function (t, i) { t.setAttribute('aria-selected', i === idx ? 'true' : 'false'); });
+        viewport.classList.add('is-swapping');
+        clearTimeout(swapTimer);
+        swapTimer = setTimeout(function () {
+          var s = slides[idx];
+          img.src = s.src;
+          img.alt = s.title + ' — ' + s.desc;
+          titleEl.innerHTML = '<strong>' + s.title + '</strong> · ' + s.desc;
+          idxEl.textContent = (idx + 1) + ' / ' + slides.length;
+          viewport.classList.remove('is-swapping');
+        }, 160);
+      }
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () { selectSlide(Number(t.dataset.idx)); });
+      });
+
+      // Subtle pointer-tracked specular highlight on glass cards
+      document.querySelectorAll('.glass-card').forEach(function (card) {
+        card.addEventListener('pointermove', function (e) {
+          var r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -63,6 +63,15 @@ impl Config {
             Err(e) => Err(e.to_string()),
         }
     }
+    pub(super) fn effective_client(&self) -> Result<(String, String)> {
+        if !self.client.is_empty() && !self.secret.is_empty() {
+            return Ok((
+                self.client.clone(),
+                storage::dpapi_unprotect(&self.secret)?,
+            ));
+        }
+        oauth::builtin_client().ok_or_else(|| "请先导入桌面应用客户端 JSON".into())
+    }
     fn status(&self) -> Value {
         let s = SCHEDULE.lock().unwrap();
         let mail_mode = if self.email.is_empty() {
@@ -70,7 +79,9 @@ impl Config {
         } else {
             crate::mail::google_mail_link_state(&self.email)
         };
-        json!({"configured":!self.client.is_empty(),"email":self.email,"events":self.events,"tasks":self.tasks,
+        let has_custom = !self.client.is_empty() && !self.secret.is_empty();
+        let built_in = !has_custom && oauth::builtin_client().is_some();
+        json!({"configured":has_custom || built_in,"builtIn":built_in,"email":self.email,"events":self.events,"tasks":self.tasks,
             "newEvents":!self.initialized[0], "newTasks":!self.initialized[1],
             "canEvents":self.can_events,"canTasks":self.can_tasks,"canMail":self.can_mail,
             "mailMode":mail_mode,"paused":self.paused,"last":self.last,
@@ -99,10 +110,8 @@ static SCHEDULE: Mutex<Schedule> = Mutex::new(Schedule {
 
 pub fn refresh_mail_token(dir: &Path, refresh_token: &str) -> Result<(String, u64)> {
     let c = Config::read(dir)?;
-    if c.client.is_empty() || c.secret.is_empty() {
-        return Err("Google OAuth 客户端未配置，请先在设置中导入客户端 JSON".into());
-    }
-    oauth::refresh_access_token(&c.client, &c.secret, refresh_token)
+    let (client_id, client_secret) = c.effective_client()?;
+    oauth::refresh_access_token(&client_id, &client_secret, refresh_token)
 }
 
 pub fn has_links() -> bool {
@@ -335,6 +344,25 @@ fn provision_local_client() {
     let saved = Config::read(&dir).unwrap();
     assert!(saved.client == c.client && !saved.active() && saved.refresh.is_empty());
     assert!(storage::dpapi_unprotect(&saved.secret).is_ok());
+}
+
+#[cfg(test)]
+#[test]
+#[ignore = "Manual local build helper: exports only OAuth desktop app id/secret from local google-sync.bin to gitignored build file"]
+fn export_local_client_for_build() {
+    let dir = PathBuf::from(std::env::var_os("AURA_EXPORT_SOURCE_DIR").unwrap());
+    let out = PathBuf::from(std::env::var_os("AURA_EXPORT_OUT").unwrap());
+    let c = Config::read(&dir).unwrap();
+    let (id, secret) = c.effective_client().unwrap();
+    assert!(id.ends_with(".apps.googleusercontent.com") && !secret.is_empty());
+    let payload = serde_json::json!({
+        "installed": {
+            "client_id": id,
+            "client_secret": secret,
+        }
+    });
+    fs::write(&out, serde_json::to_string_pretty(&payload).unwrap()).unwrap();
+    println!("Exported local Google OAuth desktop client for build.");
 }
 
 #[cfg(test)]

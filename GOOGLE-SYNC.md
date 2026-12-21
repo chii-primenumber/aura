@@ -22,13 +22,17 @@
 
 同步使用 Google Calendar 的 [增量标记](https://developers.google.com/workspace/calendar/api/guides/sync) 和 [Tasks 列表增量查询](https://developers.google.com/workspace/tasks/reference/rest/v1/tasks/list)。[Tasks 的安排日期](https://developers.google.com/workspace/tasks/reference/rest/v1/tasks) 只保留日期。
 
-## Google Cloud 配置
+## 自行从源码编译（开发者）
 
-1. 在 [API 库](https://console.cloud.google.com/apis/library) 选择创建客户端的项目，启用 Google Calendar API 和 Google Tasks API。需要 Gmail 时再启用 Gmail API。
+官方发布的 `Aura-Setup` 安装包已内置 Aura 的桌面 OAuth 客户端，普通用户直接在 **引导界面** 或 **设置 → 账号与同步** 点击 **使用 Google 登录** 即可，无需配置 Google Cloud。
+
+如果你从 GitHub 源码自行编译（公开仓库不含 OAuth 客户端凭据），可按以下步骤配置自己的桌面应用客户端，并在编译时通过环境变量 `AURA_GOOGLE_CLIENT_ID` / `AURA_GOOGLE_CLIENT_SECRET`（或本地忽略文件 `google-oauth.local.json`）注入，或在界面中手动导入 JSON：
+
+1. 在 [API 库](https://console.cloud.google.com/apis/library) 选择创建客户端的项目，启用 Google Calendar API 和 Google Tasks API。
 2. 在 [Google Auth Platform](https://console.cloud.google.com/auth/overview) 配置品牌和受众。外部测试模式下把登录邮箱加入测试用户。详见 [Google 授权设置](https://developers.google.com/workspace/guides/configure-oauth-consent)。
-3. 数据访问权限使用 `openid`、`profile`、`https://mail.google.com/`、`https://www.googleapis.com/auth/userinfo.email`、`https://www.googleapis.com/auth/userinfo.profile`、`https://www.googleapis.com/auth/calendar.events.owned`、`https://www.googleapis.com/auth/tasks`、`https://mail.google.com/`。
-4. 创建普通[桌面应用客户端](https://developers.google.com/workspace/guides/create-credentials)，下载 JSON。如果 Aura 已显示 **使用 Google 登录**，可跳过导入。授权采用 [系统浏览器、PKCE 和本机回调](https://developers.google.com/identity/protocols/oauth2/native-app)。不需要部署服务器。
-5. 外部应用处于测试状态时，日历与任务权限的[刷新令牌通常 7 天过期](https://developers.google.com/identity/protocols/oauth2#expiration)。此时在 Aura 重新授权。对外发布前按 Google 要求处理应用验证。
+3. 数据访问权限使用 `openid`、`profile`、`https://www.googleapis.com/auth/userinfo.email`、`https://www.googleapis.com/auth/userinfo.profile`、`https://www.googleapis.com/auth/calendar.events.owned`、`https://www.googleapis.com/auth/tasks`（Gmail 邮箱接入统一在邮箱页使用 Google 应用专用密码，不申请受限的 Gmail OAuth 范围）。
+4. 创建普通[桌面应用客户端](https://developers.google.com/workspace/guides/create-credentials)，下载 JSON。授权采用 [系统浏览器、PKCE 和本机回调](https://developers.google.com/identity/protocols/oauth2/native-app)，不需要部署服务器。
+5. 外部应用处于测试状态时，日历与任务权限的[刷新令牌通常 7 天过期](https://developers.google.com/identity/protocols/oauth2#expiration)。对外发布前按 Google 要求完成应用验证。
 
 ## 数据文件
 

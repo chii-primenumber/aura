@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-material="liquid">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Terms of Service / 服务条款 — Aura</title>
+  <meta name="description" content="Terms of Service for Aura Windows 11 desktop workspace application." />
+  <link rel="stylesheet" href="aura-site.css" />
+  <script>
+    (function () {
+      var saved = localStorage.getItem('aura-site-theme');
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+</head>
+<body>
+  <div class="aura-wallpaper" aria-hidden="true">
+    <div class="aura-orb o1"></div>
+    <div class="aura-orb o2"></div>
+    <div class="aura-orb o3"></div>
+  </div>
+
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <a class="brand" href="https://aura.chiiking.com/">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Aura</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation">
+        <a class="nav-link" href="https://aura.chiiking.com/">首页 / Home</a>
+        <a class="nav-link" href="privacy.html">隐私权政策 / Privacy</a>
+        <a class="nav-link" href="terms.html">服务条款 / Terms</a>
+      </nav>
+      <div class="topbar-controls">
+        <button type="button" class="icon-pill" id="themeToggle">深浅色</button>
+        <a class="icon-pill" href="https://github.com/chii-primenumber/aura">GitHub</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="doc-wrap">
+    <article class="glass-card doc-card reveal is-in">
+      <h1>Terms of Service / 服务条款</h1>
+      <div class="doc-meta">Application: <strong>Aura</strong> (<a href="https://aura.chiiking.com/">https://aura.chiiking.com/</a>) · Effective Date: December 21, 2026</div>
+
+      <h2>1. Acceptance of Terms / 接受条款</h2>
+      <p>
+        By downloading, installing, or using <strong>Aura</strong>, you agree to these Terms of Service and our <a href="privacy.html">Privacy Policy</a>. If you do not agree, please discontinue use and uninstall the software.
+      </p>
+      <p>
+        下载、安装或使用 <strong>Aura</strong> 即表示你同意本服务条款及<a href="privacy.html">隐私权政策</a>。
+      </p>
+
+      <h2>2. Software License &amp; Local Operation / 软件使用与本地运行</h2>
+      <p>
+        Aura is provided as a Windows desktop software application. Your desktop layouts, files, and settings remain on your device under your sole control. You are responsible for maintaining backups of important local files and layouts.
+      </p>
+
+      <h2>3. Optional Third-Party Integrations / 第三方服务集成</h2>
+      <ul>
+        <li>Aura offers optional integrations with third-party services including Google Calendar, Google Tasks, IMAP/SMTP email providers, and weather data providers.</li>
+        <li>Use of Google APIs through Aura is also subject to Google's applicable Terms of Service and Privacy Policy. You may revoke Aura's access to your Google account at any time.</li>
+        <li>Aura is not responsible for service interruptions, API quota limits, or policy changes made by third-party providers.</li>
+      </ul>
+
+      <h2>4. User Extensions &amp; Local MCP / 自定义扩展与本地 MCP</h2>
+      <p>
+        Aura supports optional user-installed themes, custom widgets, and local MCP integrations. Install extensions and grant local MCP permissions only from sources you trust.
+      </p>
+
+      <h2>5. Disclaimer of Warranty &amp; Limitation of Liability / 免责声明</h2>
+      <p>
+        Aura is provided "as is" without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement. To the maximum extent permitted by applicable law, the developer shall not be liable for any indirect, incidental, or consequential damages arising from the use of the software.
+      </p>
+
+      <h2>6. Changes &amp; Contact / 条款变更与联系方式</h2>
+      <p>
+        We may update these Terms from time to time by publishing the revised version at <a href="https://aura.chiiking.com/terms.html">https://aura.chiiking.com/terms.html</a>. Questions may be sent to <a href="mailto:yangbabachii@gmail.com">yangbabachii@gmail.com</a>.
+      </p>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      var root = document.documentElement, btn = document.getElementById('themeToggle');
+      function sync() { btn.textContent = root.dataset.theme === 'dark' ? '浅色外观' : '深色外观'; }
+      sync();
+      btn.addEventListener('click', function () {
+        var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        localStorage.setItem('aura-site-theme', next);
+        sync();
+      });
+    })();
+  </script>
+</body>
+</html>

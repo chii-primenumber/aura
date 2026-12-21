@@ -19,7 +19,6 @@ const assert = require('node:assert/strict');
     await btn('账号与同步').waitFor();
     assert.ok(!requests.some(url=>url.includes('GoogleSyncSection')));
     await btn('账号与同步').click();
-    await btn('导入 OAuth').click();
     await btn('使用 Google 登录').click();
     assert.equal(await sw('Google 日历').getAttribute('aria-checked'),'false');
     await sw('Google 日历').click();

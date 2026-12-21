@@ -11,12 +11,12 @@
 - **首次使用**　先配置可选的 Google 登录，再按邮箱服务商查看 IMAP 授权步骤。可从设置重新打开引导。
 - **性能**　各设置页按需加载，通知关闭时停止检查，拼音检索按需启用。
 
-[图文介绍与快捷键](https://github.com/chii-primenumber/aura#readme) · [Google 配置](https://github.com/chii-primenumber/aura/blob/main/GOOGLE-SYNC.md)
+[官网](https://aura.chiiking.com) · [图文介绍与快捷键](https://github.com/chii-primenumber/aura#readme) · [Google 同步说明](https://github.com/chii-primenumber/aura/blob/main/GOOGLE-SYNC.md)
 
 ### 校验值（SHA-256）
 
 ```text
-227f07776ed61d8e5f5cdb778a76d478ccbbc15c6990daba86f5efbe650b96e3  Aura-Setup-1.0.0.exe
+85c566b50413821ed8867428aae35db606b1585ecb4d3973675bb162db799130  Aura-Setup-1.0.0.exe
 ```
 
 Windows 优先通知及应用自绘弹窗可能仍会显示。安装程序没有公开受信任的代码签名。若 Windows 11 新式菜单不可用，可使用经典菜单或托盘。

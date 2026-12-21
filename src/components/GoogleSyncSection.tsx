@@ -7,6 +7,7 @@ import { SPRINGS } from '../motion/tokens';
 
 interface Status {
   configured: boolean;
+  builtIn?: boolean;
   email: string;
   canEvents: boolean;
   canTasks: boolean;
@@ -24,12 +25,12 @@ interface Status {
 }
 type Source = 'events' | 'tasks';
 type Options = Partial<Pick<Status, Source | 'paused'>> & { upload?: boolean; mail?: boolean };
-let demo:Status = {configured:false,email:'',canEvents:true,canTasks:true,canMail:true,mailMode:'',events:false,tasks:false,last:0,
+let demo:Status = {configured:true,builtIn:true,email:'',canEvents:true,canTasks:true,canMail:false,mailMode:'',events:false,tasks:false,last:0,
   paused:false,busy:false,message:'',error:'',newEvents:true,newTasks:true};
 async function request(action:string, options:Options = {}) {
   if (isTauri()) return invoke<Status>('google_action',{ action, options });
   if (action === 'import') demo = { ...demo, configured:true };
-  if (action === 'login') demo = { ...demo, email:'aura@example.com', mailMode:'oauth' };
+  if (action === 'login') demo = { ...demo, email:'aura@example.com' };
   if (action === 'update') {
     const nextMailMode = options.mail === undefined ? demo.mailMode : options.mail ? 'oauth' : '';
     demo = { ...demo, ...options, mailMode: nextMailMode, newEvents:demo.newEvents && !options.events, newTasks:demo.newTasks && !options.tasks };
@@ -85,8 +86,8 @@ export default function GoogleSyncSection({renderSwitch}:{
       </> : <>
         {status.configured && <button className={primary} disabled={busy} onClick={()=>void run('login')}>
           <CircleUserRound size={15}/>使用 Google 登录</button>}
-        <button className={btn} disabled={busy} onClick={()=>void run('import')}>
-          <FileKey2 size={15}/>{status.configured?'更换客户端':'导入 OAuth 客户端 JSON'}</button>
+        {!status.builtIn && <button className={btn} disabled={busy} onClick={()=>void run('import')}>
+          <FileKey2 size={15}/>{status.configured?'更换客户端':'导入 OAuth 客户端 JSON'}</button>}
       </>}
     </div>}
     {status?.email && <>
@@ -130,7 +131,7 @@ export default function GoogleSyncSection({renderSwitch}:{
               <RefreshCw size={14} className={status.busy?'animate-spin':''}/>立即同步</button>}
           </div>
         </>}
-        {(!status.canEvents || !status.canTasks || !status.canMail || status.error) &&
+        {(!status.canEvents || !status.canTasks || status.error) &&
           <button disabled={busy} className="md3-btn md3-btn-text mx-3 mb-2 text-xs" onClick={()=>void run('login')}>重新授权</button>}
         {pending==='login' && <button className={btn} onClick={()=>void request('cancel')}>取消登录</button>}
       </>}

@@ -14,8 +14,10 @@ use std::{
 };
 use uuid::Uuid;
 
-const SCOPE: &str = "openid email profile https://www.googleapis.com/auth/calendar.events.owned https://www.googleapis.com/auth/tasks https://mail.google.com/";
+const SCOPE: &str = "openid email profile https://www.googleapis.com/auth/calendar.events.owned https://www.googleapis.com/auth/tasks";
 pub static CANCEL: AtomicBool = AtomicBool::new(false);
+
+include!(concat!(env!("OUT_DIR"), "/google_builtin.rs"));
 
 pub struct MailGrant {
     pub email: String,
@@ -36,14 +38,13 @@ pub fn import(bytes: &[u8]) -> Result<Config> {
         ..Default::default()
     })
 }
-fn token_raw(
+fn token_with_secret(
     client_id: &str,
-    secret_dpapi: &str,
+    client_secret: &str,
     http: &Client,
     params: &[(&str, &str)],
 ) -> Result<Value> {
-    let secret = dpapi_unprotect(secret_dpapi)?;
-    let mut fields = vec![("client_id", client_id), ("client_secret", secret.as_str())];
+    let mut fields = vec![("client_id", client_id), ("client_secret", client_secret)];
     fields.extend_from_slice(params);
     http.request(
         "oauth2.googleapis.com",
@@ -55,7 +56,8 @@ fn token_raw(
     .value()
 }
 fn token(c: &Config, http: &Client, params: &[(&str, &str)]) -> Result<Value> {
-    token_raw(&c.client, &c.secret, http, params)
+    let (client_id, client_secret) = c.effective_client()?;
+    token_with_secret(&client_id, &client_secret, http, params)
 }
 pub fn refresh(c: &Config, http: &Client) -> Result<String> {
     let refresh = dpapi_unprotect(&c.refresh)?;
@@ -71,13 +73,13 @@ pub fn refresh(c: &Config, http: &Client) -> Result<String> {
 }
 pub fn refresh_access_token(
     client_id: &str,
-    secret_dpapi: &str,
+    client_secret: &str,
     refresh_token: &str,
 ) -> Result<(String, u64)> {
     let http = Client::new()?;
-    let v = token_raw(
+    let v = token_with_secret(
         client_id,
-        secret_dpapi,
+        client_secret,
         &http,
         &[
             ("grant_type", "refresh_token"),
@@ -146,9 +148,7 @@ fn receive(listener: TcpListener, state: &str) -> Result<String> {
     receive_with_cancel(listener, state, &CANCEL)
 }
 pub fn login(c: &mut Config) -> Result<Option<MailGrant>> {
-    if c.client.is_empty() {
-        return Err("请先导入桌面应用客户端 JSON".into());
-    }
+    let (client_id, _secret) = c.effective_client()?;
     let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
     let redirect = format!(
         "http://{}/",
@@ -158,7 +158,7 @@ pub fn login(c: &mut Config) -> Result<Option<MailGrant>> {
     let challenge = BASE64_URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
     let state = Uuid::new_v4().to_string();
     let query = encode(&[
-        ("client_id", &c.client),
+        ("client_id", &client_id),
         ("redirect_uri", &redirect),
         ("response_type", "code"),
         ("access_type", "offline"),
@@ -218,8 +218,8 @@ pub fn login(c: &mut Config) -> Result<Option<MailGrant>> {
     c.can_mail = scopes
         .split_whitespace()
         .any(|s| s.trim_end_matches('/') == "https://mail.google.com");
-    if !c.can_events && !c.can_tasks && !c.can_mail {
-        return Err("请至少授权日历、待办或 Gmail 中的一项".into());
+    if !c.can_events && !c.can_tasks {
+        return Err("请至少授权日历或待办中的一项".into());
     }
     c.events &= c.can_events;
     c.tasks &= c.can_tasks;

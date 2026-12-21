@@ -81,7 +81,7 @@ const mailHelp: Record<string,[string,string,string]> = {
   qq:['https://mail.qq.com/','进入设置 → 账号与安全 → 安全设置。','在 POP3/IMAP/SMTP 服务中开启 IMAP/SMTP，完成验证并生成授权码。'],
   '163':['https://mail.163.com/','打开设置 → POP3/SMTP/IMAP。','开启 IMAP/SMTP 服务，按提示验证手机并新增客户端授权密码。'],
   '126':['https://mail.126.com/','打开设置 → POP3/SMTP/IMAP。','开启 IMAP/SMTP 服务，验证手机并新增客户端授权密码。'],
-  gmail:['https://myaccount.google.com/apppasswords','推荐返回 Google 页登录并开启 Gmail。','手动接入时先开启两步验证，再为 Aura 创建应用专用密码。部分账号不提供此选项。'],
+  gmail:['https://myaccount.google.com/apppasswords','先在 Google 账号的「安全性」页面开启两步验证。','打开「应用专用密码」页面，为 Aura 生成 16 位专用密码并粘贴到下方。'],
   icloud:['https://account.apple.com/','登录 Apple 账户，进入登录和安全 → App 专用密码。','为 Aura 生成专用密码，填写完整的 iCloud 邮箱地址。'],
   outlook:['https://support.microsoft.com/zh-cn/outlook/pop-imap-and-smtp-settings-for-outlook-com','在 Outlook 网页版的邮件设置中确认 IMAP 已启用。','Outlook.com 要求现代身份验证。当前手动表单无法完成微软 OAuth 登录。'],
   aliyun:['https://mail.aliyun.com/','进入邮箱设置，查找客户端设置或账户安全。','启用 IMAP 和 SMTP，按账号要求生成三方客户端专用密码。'],
@@ -894,16 +894,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <section className="md3-card py-3">
                   <React.Suspense fallback={null}><GoogleAccount renderSwitch={renderSwitch}/></React.Suspense>
                 </section>
-                <details className="md3-card p-4">
-                  <summary className="cursor-pointer font-medium">如何配置 Google 登录？</summary>
-                  <ol className="mt-3 list-decimal space-y-2 pl-5">
-                    <li>在 Google Cloud 中启用 Calendar API 和 Tasks API。需要 Gmail 时启用 Gmail API。</li>
-                    <li>设置授权受众。测试阶段将自己的邮箱添加为测试用户。</li>
-                    <li>创建桌面应用客户端，下载 JSON，在上方导入并登录。</li>
-                  </ol>
-                  <button className="md3-btn md3-btn-tonal mt-3" onClick={()=>void extensionsOpenExternalUrl('https://console.cloud.google.com/auth/clients')}>打开 Google Cloud <ExternalLink size={14}/></button>
-                </details>
-                <button className="md3-btn md3-btn-text self-start" onClick={()=>goToStep(4)}>跳过 Google 登录，设置其他邮箱 <ChevronRight size={15}/></button>
+                <button type="button" className="md3-btn md3-btn-text self-start" onClick={()=>goToStep(4)}>跳过，前往邮箱设置 <ChevronRight size={15}/></button>
               </motion.div>
             )}
             {step === 4 && (
@@ -955,9 +946,8 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         {mailPresetId!=='outlook'&&<li>把授权码粘贴到下方，先测试连接，再保存账号。</li>}
                       </ol>
                       <div className="mt-2 flex gap-2">
-                        {helpUrl&&<button className="md3-btn md3-btn-tonal" onClick={()=>void extensionsOpenExternalUrl(helpUrl).catch(()=>setMailError('无法打开默认浏览器'))}>
+                        {helpUrl&&<button type="button" className="md3-btn md3-btn-tonal" onClick={()=>void extensionsOpenExternalUrl(helpUrl).catch(()=>setMailError('无法打开默认浏览器'))}>
                           {mailPresetId==='outlook'?'查看微软帮助':'打开邮箱服务商网站'}<ExternalLink size={14}/></button>}
-                        {mailPresetId==='gmail'&&<button className="md3-btn md3-btn-text" onClick={()=>goToStep(3)}>Google 登录</button>}
                       </div>
                     </div>}</AutoHeight>
                   </div>

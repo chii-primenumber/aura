@@ -2,7 +2,7 @@
 
 **把常用文件、今天的日程和正在播放的音乐放在 Windows 11 桌面上。**
 
-[获取 Windows x64 版](https://github.com/chii-primenumber/aura/releases/latest) · [使用说明](#第一次打开-aura) · [反馈问题](https://github.com/chii-primenumber/aura/issues)
+[官网](https://aura.chiiking.com) · [获取 Windows x64 版](https://github.com/chii-primenumber/aura/releases/latest) · [使用说明](#第一次打开-aura) · [反馈问题](https://github.com/chii-primenumber/aura/issues)
 
 ![Aura 桌面上的日历、清单、音乐、便签、监控与控制中心](docs/screens/widgets.png)
 
@@ -49,8 +49,8 @@
 | --- | --- |
 | ![通知接收与勿扰开关](docs/screens/inbox.png) | ![按邮箱服务商查看授权码获取步骤](docs/screens/guide.png) |
 
-- **Google** 可选接入主日历、默认任务清单与 Gmail。首次配置需要自己的桌面 OAuth 客户端，见 [Google 配置与同步范围](GOOGLE-SYNC.md)。安装包不含个人密钥。
-- **其他邮箱** 可在引导中选择服务商，打开官网生成客户端授权码，再测试连接。仅支持现代 OAuth 的服务商可能无法使用手动密码登录。
+- **Google** 可选一键登录接入主日历与默认任务清单，见 [Google 同步说明](GOOGLE-SYNC.md)。
+- **邮箱** 支持 QQ、163、126、Gmail（应用专用密码）、iCloud、阿里云及自定义 IMAP/SMTP；可在引导中选择服务商，打开官网生成客户端授权码后测试连接。仅支持现代 OAuth 的服务商可能无法使用手动密码登录。
 - **扩展** 支持[自定义材质与小组件](CUSTOM-EXTENSIONS.md)以及[本地 MCP 接入](MCP.md)。只安装来自可信来源的扩展，并按需授权。
 
 ## 运行环境与反馈
