@@ -194,7 +194,8 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
       cleanupDragRef.current?.();
 
       const trackRect = track.getBoundingClientRect();
-      const localY = e.clientY - trackRect.top;
+      const scale = trackRect.height / track.clientHeight || 1;
+      const localY = (e.clientY - trackRect.top) / scale;
       const hitThumb =
         localY >= thumbTop - THUMB_GRAB_PADDING &&
         localY <= thumbTop + thumbH + THUMB_GRAB_PADDING;
@@ -246,7 +247,7 @@ export const ScrollArea: React.FC<ScrollAreaProps> = ({
         }
         ev.preventDefault();
         const dy = ev.clientY - startY;
-        const nextTop = startScrollTop + (dy / maxThumbY) * maxScroll;
+        const nextTop = startScrollTop + (dy / scale / maxThumbY) * maxScroll;
         vp.scrollTop = Math.min(maxScroll, Math.max(0, nextTop));
         syncThumb();
       };
@@ -595,6 +596,7 @@ export const HorizontalScrollArea: React.FC<HorizontalScrollAreaProps> = ({
 
       const startX = e.clientX;
       const startScrollLeft = vp.scrollLeft;
+      const panScale = vp.getBoundingClientRect().width / vp.offsetWidth || 1;
       const pointerId = e.pointerId;
       let moved = false;
 
@@ -617,7 +619,7 @@ export const HorizontalScrollArea: React.FC<HorizontalScrollAreaProps> = ({
         if (moved) {
           ev.preventDefault();
           const maxScroll = vp.scrollWidth - vp.clientWidth;
-          vp.scrollLeft = Math.min(maxScroll, Math.max(0, startScrollLeft - dx));
+          vp.scrollLeft = Math.min(maxScroll, Math.max(0, startScrollLeft - dx / panScale));
           glidePosRef.current = vp.scrollLeft;
           glideTargetRef.current = vp.scrollLeft;
           syncThumb();
@@ -671,7 +673,8 @@ export const HorizontalScrollArea: React.FC<HorizontalScrollAreaProps> = ({
       cleanupDragRef.current?.();
 
       const trackRect = track.getBoundingClientRect();
-      const localX = e.clientX - trackRect.left;
+      const scale = trackRect.width / track.clientWidth || 1;
+      const localX = (e.clientX - trackRect.left) / scale;
       const hitThumb =
         localX >= thumbLeft - THUMB_GRAB_PADDING &&
         localX <= thumbLeft + thumbW + THUMB_GRAB_PADDING;
@@ -721,7 +724,7 @@ export const HorizontalScrollArea: React.FC<HorizontalScrollAreaProps> = ({
         }
         ev.preventDefault();
         const dx = ev.clientX - startX;
-        const nextLeft = startScrollLeft + (dx / maxThumbX) * maxScroll;
+        const nextLeft = startScrollLeft + (dx / scale / maxThumbX) * maxScroll;
         vp.scrollLeft = Math.min(maxScroll, Math.max(0, nextLeft));
         glidePosRef.current = vp.scrollLeft;
         glideTargetRef.current = vp.scrollLeft;

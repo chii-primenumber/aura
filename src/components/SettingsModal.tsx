@@ -254,7 +254,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="flex items-center gap-2">
             <div
               className="md3-palette-chip"
-              title={`已从当前壁纸自动提取主色 ${palette.seed}`}
+              data-aura-tip={`已从当前壁纸自动提取主色 ${palette.seed}`}
             >
               <Palette size={12} />
               <span className="md3-swatch" style={{ background: palette.primary }} />
@@ -279,7 +279,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <motion.div layout="position" transition={spring}>{compact?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</motion.div>
               <motion.span initial={false} animate={{opacity:compact?0:1}} transition={{duration:0.14}}>收起侧边栏</motion.span>
             </button>
-            <ScrollArea className="min-h-0 flex-1" contentClassName="flex flex-col gap-1 pr-1">
+            <ScrollArea className="min-h-0 flex-1" contentClassName="flex flex-col gap-1 pr-3">
               {pages.map(([id,label,Icon])=>
                 <button type="button" key={id} aria-label={label} aria-current={page===id?'page':undefined}
                   className="pref-nav" data-aura-tip={compact?label:undefined}
@@ -619,7 +619,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <section className="md3-card flex flex-col gap-2.5 p-3">
               <div className="flex items-center gap-2">
                 <FolderOpen size={15} className="shrink-0 opacity-70" />
-                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" title={dataDirInfo?.currentDir ?? ''}>
+                <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" data-aura-tip={dataDirInfo?.currentDir ?? ''}>
                   {dataDirInfo?.currentDir ?? '读取中…'}
                 </span>
                 {dataDirInfo?.isCustom && (

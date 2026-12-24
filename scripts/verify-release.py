@@ -33,12 +33,12 @@ for target in ('package.json','src-tauri/tauri.conf.json'):
     assert json.loads((root/target).read_bytes())['version']==version
 menu = re.findall(r'--action=([\w-]+)',(root/'shell/menu.cpp').read_text('utf-8'))
 classic = re.findall(r', "([\w-]+)"\),',(root/'shell/menu_items.rs').read_text('utf-8'))
-assert menu == classic and len(set(menu))==18 and menu[-1]=='open-settings'
+assert menu == classic and len(set(menu))==17 and menu[-1]=='open-settings'
 for target in ['src/App.tsx','src/components/TrayMenu.tsx','src-tauri/src/main.rs']:
     content=(root/target).read_text('utf-8')
     missing=[name for name in menu if name not in content]
     assert not missing, (target,missing)
-print('18 menu entries match')
+print('17 menu entries match')
 readme=(root/'README.md').read_text('utf-8')
 for image in re.findall(r'!\[.*?\]\((.*?)\)',readme):
     assert (root/image).read_bytes().startswith(b'\x89PNG')

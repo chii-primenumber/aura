@@ -556,7 +556,7 @@ pub fn set_context_menu(enabled: bool, target_dir: &Path, exe_path: &Path) -> bo
     ]);
 
     // Retire only renamed Aura verbs from earlier installations.
-    for old in ["05_gallery","06_controls","07_mail","08_settings","09_search","10_layouts","11_desktop"]{
+    for old in ["05_gallery","06_controls","07_mail","08_settings","09_search","10_layouts","11_desktop","14_inbox"]{
         let _=run_reg(&["delete",&format!(r"{}\shell\{}",CONTEXT_MENU_REG_KEY,old),"/f"]);
     }
     let items = include!("../../../shell/menu_items.rs");

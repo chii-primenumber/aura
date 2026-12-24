@@ -205,7 +205,7 @@ function installBrowserPreviewBridge(): void {
     const pitch = Math.round(memState.settings.iconSize * 1.44) + Math.max(10, Math.round(memState.settings.iconSize * .22));
     let col = 0, row = 0, tallest = 0;
     const kindFilter = params.get('kind');
-    const previewKinds = (['calendar','music','resources','controls','mail','memo','todo'] as const)
+    const previewKinds = (['calendar','music','resources','controls','notifications','mail','memo','todo'] as const)
       .filter((k) => !kindFilter || k === kindFilter);
     for (const kind of previewKinds) {
       const def = WIDGET_REGISTRY[kind];

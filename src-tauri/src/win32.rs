@@ -1332,7 +1332,11 @@ pub fn has_msix_context_menu() -> bool {
 }
 
 pub fn sync_context_menu_dedupe() {
-    if is_context_menu_registered() && has_msix_context_menu() {
+    if !is_context_menu_registered() { return; }
+    if !has_msix_context_menu() {
+        let old = r"HKCU\Software\Classes\Directory\Background\shell\AuraFolders\shell\14_inbox";
+        if run_reg(&["delete", old, "/f"]) { notify_shell(); }
+    } else {
         let base = r"HKCU\Software\Classes\Directory\Background\shell\AuraFolders";
         // Hide the legacy Explorer verb so Win11 classic ("Show more options") never shows duplicates,
         // while keeping the key present so AuraFoldersMenu.dll's enabled() stays true.
@@ -1398,7 +1402,7 @@ pub fn set_context_menu_registered(enabled: bool) -> bool {
     let icon = format!("\"{}\",0", exe);
     ok &= run_reg(&["add", base, "/v", "Icon", "/t", "REG_SZ", "/d", &icon, "/f"]);
     // Retire only renamed Aura verbs from earlier installations.
-    for old in ["05_gallery","06_controls","07_mail","08_settings","09_search","10_layouts","11_desktop"]{
+    for old in ["05_gallery","06_controls","07_mail","08_settings","09_search","10_layouts","11_desktop","14_inbox"]{
         let _=run_reg(&["delete",&format!(r"{}\shell\{}",base,old),"/f"]);
     }
     let items = include!("../../shell/menu_items.rs");

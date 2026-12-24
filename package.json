@@ -1,6 +1,6 @@
 {
   "name": "aura-folders",
-  "version": "1.0.0-a",
+  "version": "1.1.0",
   "description": "Silky smartphone-style desktop folders for Windows 11 (Tauri v2 + Rust + Motion)",
   "type": "module",
   "scripts": {

@@ -189,7 +189,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
   const displayHours = use24Hour ? rawHours : rawHours % 12 || 12;
   const hh = String(displayHours).padStart(2, '0');
   const mm = String(now.getMinutes()).padStart(2, '0');
-  const ss = String(now.getSeconds()).padStart(2, '0');
+  const seconds = showSeconds ? <ClockSeconds fallback={now} /> : null;
   const ampm = rawHours >= 12 ? 'PM' : 'AM';
   const dateStr = `${now.getMonth() + 1}月${now.getDate()}日 ${WEEKDAYS[now.getDay()]}`;
   const shortDate = `${now.getMonth() + 1}/${now.getDate()} ${WEEKDAYS[now.getDay()]}`;
@@ -465,6 +465,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
             <SpringNumber shared="hour" value={hh} />
             <span className="opacity-70">:</span>
             <SpringNumber shared="minute" value={mm} />
+            {seconds}
           </div>
 
           <div
@@ -535,6 +536,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
                   <SpringNumber shared="hour" value={hh} />
                   <span className="opacity-70">:</span>
                   <SpringNumber shared="minute" value={mm} />
+                  {seconds}
                 </div>
                 <div className="mt-0.5 text-[10px] font-medium" style={{ color: secondaryInk }}>
                   {shortDate}
@@ -582,11 +584,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
                   <SpringNumber shared="hour" value={hh} />
                   <span className="opacity-70">:</span>
                   <SpringNumber shared="minute" value={mm} />
-                  {showSeconds && (
-                    <span className="ml-0.5 text-[15px] font-semibold opacity-75">
-                      :<ClockSeconds fallback={ss} />
-                    </span>
-                  )}
+                  {seconds}
                   {!use24Hour && (
                     <span className="ml-1 text-[11px] font-semibold opacity-75">{ampm}</span>
                   )}
@@ -743,6 +741,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
               <SpringNumber shared="hour" value={hh} />
               <span className="opacity-70">:</span>
               <SpringNumber shared="minute" value={mm} />
+              {seconds}
               {!isCircle && (
                 <span className="ml-1 text-[11.5px] font-medium opacity-90">
                   · {weather?.condition ?? ''}
@@ -866,7 +865,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
                   <SpringNumber shared="hour" value={hh} />
                 </div>
                 <div
-                  className="pl-3 text-[54px] font-extrabold tabular-nums"
+                  className="pl-3 whitespace-nowrap text-[54px] font-extrabold tabular-nums"
                   style={{
                     color: useDarkInk
                       ? 'var(--md-sys-color-primary)'
@@ -874,6 +873,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
                   }}
                 >
                   <SpringNumber shared="minute" value={mm} />
+                  {seconds}
                 </div>
               </div>
 
@@ -914,7 +914,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
                     <SpringNumber shared="hour" value={hh} />
                   </div>
                   <div
-                    className="pl-2.5 text-[46px] font-extrabold tabular-nums"
+                    className="pl-2.5 whitespace-nowrap text-[46px] font-extrabold tabular-nums"
                     style={{
                       color: useDarkInk
                         ? 'var(--md-sys-color-primary)'
@@ -922,6 +922,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
                     }}
                   >
                     <SpringNumber shared="minute" value={mm} />
+                    {seconds}
                   </div>
                 </div>
 
@@ -978,7 +979,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
       weather.sunrise && ['日出', extractTimeHHMM(weather.sunrise)],
       weather.sunset && ['日落', extractTimeHHMM(weather.sunset)],
       weather.visibilityKm != null && ['能见度', weather.visibilityKm+' km'],
-    ].filter((v): v is string[] => Array.isArray(v)).slice(0,Math.max(0,Math.floor((width-390)/89))) : [];
+    ].filter((v): v is string[] => Array.isArray(v)).slice(0,Math.max(0,Math.floor((width-(showSeconds ? 420 : 390))/89))) : [];
 
     return (
       <div
@@ -1015,12 +1016,13 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-baseline gap-2">
-                <div className="flex items-baseline gap-0.5 font-bold leading-none tracking-tight tabular-nums" style={{fontSize:narrow || compact ? 26 : 34}}>
+                <div className="flex items-baseline gap-0.5 font-bold leading-none tracking-tight tabular-nums" style={{fontSize:showSeconds && width < 246 ? 21 : narrow || compact ? 26 : 34}}>
                   <SpringNumber shared="hour" value={hh} />
                   <span className="opacity-70">:</span>
                   <SpringNumber shared="minute" value={mm} />
+                  {seconds}
                 </div>
-                {width >= 244 && renderCityPill(narrow ? 54 : 88, true)}
+                {width >= (showSeconds ? 298 : 244) && renderCityPill(narrow ? 54 : 88, true)}
               </div>
               <div className="mt-1 flex items-center gap-2 text-[11px] font-medium opacity-85">
                 <span className="whitespace-nowrap">{narrow ? shortDate : dateStr}</span>
@@ -1116,6 +1118,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
                 <SpringNumber shared="hour" value={hh} />
                 <span className="opacity-80">:</span>
                 <SpringNumber shared="minute" value={mm} />
+                {seconds}
               </div>
               <div className="mt-1 text-[11px] font-medium" style={{ color: secondaryInk }}>
                 {dateStr}
@@ -1138,11 +1141,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
                 <SpringNumber shared="hour" value={hh} />
                 <span className="opacity-75">:</span>
                 <SpringNumber shared="minute" value={mm} />
-                {showSeconds && (
-                  <span className="ml-0.5 text-[18px] font-medium opacity-75">
-                    :<ClockSeconds fallback={ss} />
-                  </span>
-                )}
+                {seconds}
                 {!use24Hour && (
                   <span className="ml-1 text-[12px] font-semibold opacity-75">{ampm}</span>
                 )}
@@ -1185,6 +1184,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
                   <SpringNumber shared="hour" value={hh} />
                   <span className="opacity-75">:</span>
                   <SpringNumber shared="minute" value={mm} />
+                  {seconds}
                 </div>
                 <div className="mt-1.5 text-[11.5px] font-medium" style={{ color: secondaryInk }}>
                   {dateStr}
@@ -1226,11 +1226,7 @@ const WeatherClockCore: React.FC<WeatherClockFaceProps & {embedded?: boolean}> =
                   <SpringNumber shared="hour" value={hh} />
                   <span className="opacity-75">:</span>
                   <SpringNumber shared="minute" value={mm} />
-                  {showSeconds && (
-                    <span className="ml-0.5 text-[22px] font-medium opacity-75">
-                      :<ClockSeconds fallback={ss} />
-                    </span>
-                  )}
+                  {seconds}
                   {!use24Hour && (
                     <span className="ml-1.5 text-[14px] font-semibold opacity-75">{ampm}</span>
                   )}
@@ -1319,8 +1315,14 @@ interface WeatherClockWidgetProps {
 // Keep minute changes and the seconds spring on the same boundary tick.
 // Preview and expanded faces still use their caller-provided Date.
 const LiveSeconds = React.createContext<string | null>(null);
-function ClockSeconds({ fallback }: { fallback: string }) {
-  return <SpringNumber value={React.useContext(LiveSeconds) ?? fallback} />;
+function ClockSeconds({ fallback }: { fallback: Date }) {
+  const value = React.useContext(LiveSeconds) ?? String(fallback.getSeconds()).padStart(2, '0');
+  return (
+    <span data-clock-seconds={value} className="inline-flex shrink-0 items-baseline font-medium opacity-75"
+      style={{ fontSize: 'clamp(11px, 0.48em, 22px)', letterSpacing: 'normal' }}>
+      :<SpringNumber value={value} />
+    </span>
+  );
 }
 const MinuteFace = React.memo(WeatherClockFace);
 
@@ -1330,6 +1332,7 @@ const LiveWeatherClockFace: React.FC<Omit<WeatherClockFaceProps, 'now'>> = (prop
   const minute = Math.floor(now.getTime() / 60000);
   const offset = now.getTimezoneOffset();
   const faceTime = useMemo(() => new Date(minute * 60000), [minute, offset]);
+  if (!showSeconds) return <MinuteFace {...props} now={faceTime} />;
   return <LiveSeconds.Provider value={String(now.getSeconds()).padStart(2, '0')}>
     <MinuteFace {...props} now={faceTime} />
   </LiveSeconds.Provider>;

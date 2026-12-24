@@ -1,11 +1,11 @@
-export type DesktopTool = 'search' | 'layouts' | 'files' | 'inbox';
-export type DesktopCommand = { action: 'open-guide' | 'open-settings' | 'open-inbox' | 'open-files' | 'open-layouts' | 'open-search' | 'open-widget-gallery' } | { action: 'collect'; title: string; paths: string[]; cabinet?: string };
+export type DesktopTool = 'search' | 'layouts' | 'files';
+export type DesktopCommand = { action: 'open-guide' | 'open-settings' | 'open-files' | 'open-layouts' | 'open-search' | 'open-widget-gallery' } | { action: 'collect'; title: string; paths: string[]; cabinet?: string };
 export type ExpandMode = 'hyperos' | 'bubble';
 export type GlassTheme = 'auto' | 'light' | 'dark';
 export type WeekStartsOn = 'monday' | 'sunday';
 export type BuiltInMaterialId = 'liquid' | 'clear' | 'frost' | 'google' | 'aurora' | 'ceramic';
 export type MaterialId = BuiltInMaterialId | `custom:${string}`;
-export type UtilityKind = 'calendar' | 'music' | 'resources' | 'controls' | 'mail' | 'memo' | 'todo';
+export type UtilityKind = 'calendar' | 'music' | 'resources' | 'controls' | 'notifications' | 'mail' | 'memo' | 'todo';
 export type WidgetKind = 'weather-clock' | 'file-cabinet' | 'custom' | UtilityKind;
 
 export interface CustomWidgetConfig {
@@ -134,6 +134,7 @@ export interface UtilityConfig {
   tiles?: string[];
   controlLayout?: import('./widgets/controlTiles').ControlCard[];
   showMedia?: boolean;
+  calendarList?: boolean;
   mailAccountId?: string;
   todoFilter?: string;
   calendarShowLunar?: boolean;

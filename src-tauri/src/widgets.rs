@@ -62,7 +62,7 @@ use winole::{
     },
 };
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Track {
     title: String,
@@ -216,8 +216,6 @@ fn resolve_cover(track_key: String, props: &MediaProps) -> Option<String> {
         let state = guard.get_or_insert_with(CoverState::default);
         if state.last_key != track_key {
             (true, None)
-        } else if state.last_hash.is_none() {
-            (true, None)
         } else {
             let elapsed = state
                 .last_fetched
@@ -288,22 +286,43 @@ pub fn media_cover(hash: &str) -> Option<(&'static str, Vec<u8>)> {
         .map(|(_, mime, bytes)| (*mime, bytes.clone()))
 }
 
-fn media(action: &str, position_ms: Option<i64>) -> Result<Option<Track>, String> {
-    struct Apartment;
-    impl Drop for Apartment {
-        fn drop(&mut self) {
-            unsafe { RoUninitialize() }
-        }
+#[path = "media_worker.rs"]
+mod media_worker;
+
+struct Apartment;
+impl Drop for Apartment {
+    fn drop(&mut self) {
+        unsafe { RoUninitialize() }
     }
-    unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.map_err(|e| e.to_string())?;
-    let _apartment = Apartment;
-    let read = || -> winole::core::Result<Option<Track>> {
-        let manager = MediaManager::RequestAsync()?.join()?;
-        let Ok(session) = manager.GetCurrentSession() else {
-            if action == "read" {
-                clear_active_cover_track();
+}
+
+// Release the manager before leaving the MTA (field declaration order).
+struct MediaClient {
+    manager: MediaManager,
+    _apartment: Apartment,
+}
+
+impl MediaClient {
+    fn connect() -> Result<Self, String> {
+        unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.map_err(|e| e.to_string())?;
+        let apartment = Apartment;
+        let manager = MediaManager::RequestAsync()
+            .and_then(|op| op.join())
+            .map_err(|e| e.to_string())?;
+        Ok(Self { manager, _apartment: apartment })
+    }
+
+    fn execute(&self, action: &str, position_ms: Option<i64>) -> winole::core::Result<Option<Track>> {
+        let session = match self.manager.GetCurrentSession() {
+            Ok(session) => session,
+            // windows-core maps a successful null interface to Error::empty().
+            Err(e) if e.code().0 == 0 => {
+                if action == "read" {
+                    clear_active_cover_track();
+                }
+                return Ok(None);
             }
-            return Ok(None);
+            Err(e) => return Err(e),
         };
         let info = session.GetPlaybackInfo()?;
         let controls = info.Controls()?;
@@ -314,7 +333,7 @@ fn media(action: &str, position_ms: Option<i64>) -> Result<Option<Track>, String
                 "next" => session.TrySkipNextAsync()?,
                 "play" => session.TryPlayAsync()?,
                 "pause" => session.TryPauseAsync()?,
-                "seek" => session.TryChangePlaybackPositionAsync(position_ms.unwrap_or(0).max(0) * 10_000)?,
+                "seek" => session.TryChangePlaybackPositionAsync(position_ms.unwrap_or(0).max(0).saturating_mul(10_000))?,
                 "toggle" if controls.IsPlayPauseToggleEnabled()? => {
                     session.TryTogglePlayPauseAsync()?
                 }
@@ -379,17 +398,31 @@ fn media(action: &str, position_ms: Option<i64>) -> Result<Option<Track>, String
             position_updated_at_ms,
             can_seek,
         }))
-    };
-    read().map_err(|e| e.to_string())
+    }
+}
+
+type MediaReply = media_worker::Reply<Option<Track>>;
+
+fn request_media(action: &str, position_ms: Option<i64>) -> Result<MediaReply, String> {
+    use std::sync::OnceLock;
+    static WORKER: OnceLock<Result<media_worker::Worker<Option<Track>>, String>> = OnceLock::new();
+    let worker = WORKER.get_or_init(|| {
+        media_worker::Worker::start(MediaClient::connect, |client, action, position| {
+            client.execute(action, position).map_err(|e| e.to_string())
+        })
+    });
+    worker.as_ref().map_err(Clone::clone)?.submit(action, position_ms)
 }
 
 pub(crate) fn media_exec(action: &str, position_ms: Option<i64>) -> Result<Option<Track>, String> {
-    media(action, position_ms)
+    request_media(action, position_ms)?.wait()
 }
 
 #[tauri::command]
 pub async fn media_session(action: String, position_ms: Option<i64>) -> Result<Option<Track>, String> {
-    tauri::async_runtime::spawn_blocking(move || media(&action, position_ms))
+    // Reject excess work before allocating a Tauri blocking task.
+    let reply = request_media(&action, position_ms)?;
+    tauri::async_runtime::spawn_blocking(move || reply.wait())
         .await
         .map_err(|e| e.to_string())?
 }
@@ -1471,7 +1504,7 @@ mod tests {
 
     #[test]
     fn read_media_without_playback_changes() {
-        let session = media("read", None).unwrap();
+        let session = media_exec("read", None).unwrap();
         if let Some(track) = session {
             println!(
                 "Current media session: title={:?} artist={:?} cover={:?}",

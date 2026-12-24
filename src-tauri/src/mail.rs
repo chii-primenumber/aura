@@ -2188,7 +2188,6 @@ fn notify_new_messages(new_msgs: &[MailSummary]) {
         return;
     }
     if new_msgs.len() > 2 {
-        crate::inbox::push("mail",&format!("收到 {} 封新邮件",new_msgs.len()),&new_msgs[0].subject);
         let latest = &new_msgs[0];
         let _ = send_windows_toast(
             &format!("收到 {} 封新邮件", new_msgs.len()),
@@ -2197,7 +2196,6 @@ fn notify_new_messages(new_msgs: &[MailSummary]) {
         );
     } else {
         for msg in new_msgs.iter().rev() {
-            crate::inbox::push("mail",&msg.subject,&msg.from_name);
             let _ = send_windows_toast(&msg.from_name, &msg.subject, &msg.snippet);
         }
     }

@@ -97,6 +97,11 @@ function buildHourlyCurvePath(
   return { line, area, points };
 }
 
+function HeaderSeconds() {
+  const seconds = String(useSharedClock(true).getSeconds()).padStart(2, '0');
+  return <span data-clock-seconds={seconds}>:{seconds}</span>;
+}
+
 export const ExpandedWeatherOverlay: React.FC<ExpandedWeatherOverlayProps> = ({
   widget,
   origin = null,
@@ -132,7 +137,7 @@ export const ExpandedWeatherOverlay: React.FC<ExpandedWeatherOverlayProps> = ({
     (settings.glassTheme === 'auto' && wallpaper.isDark);
   const expressive = settings.material === 'google';
   const useLightUi = (!isHyperOS || expressive) && !isDark;
-  const now = useSharedClock(!!cfg.showSeconds);
+  const now = useSharedClock();
 
   const { weather: liveWeather, loading } = useWeatherData({
     city: cfg.city,
@@ -505,7 +510,8 @@ export const ExpandedWeatherOverlay: React.FC<ExpandedWeatherOverlayProps> = ({
             className="text-[13px] font-medium tabular-nums"
             style={{ color: ui.textSecondary }}
           >
-            <span data-shared="hour">{timeStr.slice(0,2)}</span>:<span data-shared="minute">{timeStr.slice(3,5)}</span>{timeStr.slice(5)}
+            <span data-shared="hour">{timeStr.slice(0,2)}</span>:<span data-shared="minute">{timeStr.slice(3,5)}</span>
+            {cfg.showSeconds && <HeaderSeconds />}{timeStr.slice(5)}
           </span>
           {updatedLabel && (
             <span

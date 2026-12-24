@@ -5,7 +5,7 @@ import { FileCabinetFace } from './FileCabinetWidget';
 import { CustomWidgetFace } from './CustomWidget';
 import { CustomExtensionsModal, CustomExtensionsTab } from './CustomExtensionsModal';
 import { materials, resolveMaterialMeta } from './WallpaperGlass';
-import { BookOpen, CalendarDays, Music2, Activity, SlidersHorizontal, Mail, StickyNote, ListChecks, Archive, Check, CloudSun, FolderOpen, Grid2x2, LayoutGrid, List, Puzzle, Sparkles, Upload, X } from 'lucide-react';
+import { Bell, BookOpen, CalendarDays, Music2, Activity, SlidersHorizontal, Mail, StickyNote, ListChecks, Archive, Check, CloudSun, FolderOpen, Grid2x2, LayoutGrid, List, Puzzle, Sparkles, Upload, X } from 'lucide-react';
 import {
   AppSettings,
   CabinetLayout,
@@ -96,7 +96,7 @@ const FALLBACK_PREVIEW_WEATHER: WeatherSnapshot = {
 
 const galleryIcons: Record<WidgetKind, typeof CloudSun> = {
   'weather-clock': CloudSun, 'file-cabinet': Archive, calendar: CalendarDays,
-  music: Music2, resources: Activity, controls: SlidersHorizontal, mail: Mail, memo: StickyNote, todo: ListChecks,
+  music: Music2, resources: Activity, controls: SlidersHorizontal, notifications: Bell, mail: Mail, memo: StickyNote, todo: ListChecks,
   custom: Puzzle,
 };
 

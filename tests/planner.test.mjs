@@ -152,3 +152,14 @@ test('weekday headers and week-start offsets support Monday and Sunday starts', 
   assert.equal(getWeekStartOffset(1, 'sunday'), 1);
   assert.equal(getWeekStartOffset(6, 'sunday'), 6);
 });
+
+test('calendar includes yearly anniversaries and visible task deadlines across the new year', () => {
+  const data = createDefaultPlannerData();
+  data.events.push({id:'annual', title:'纪念日', startDate:'2020-01-02', allDay:true,
+    recurrence:{freq:'yearly',interval:1}, categoryId:'life'});
+  const task = {id:'due', title:'提交报告', dueDate:'2027-01-02', dueTime:'18:00',
+    priority:'none', done:false, subtasks:[], categoryId:'work'};
+  data.tasks.push(task, {...task, id:'hidden', showOnCalendar:false}, {...task,id:'undated',dueDate:undefined});
+  const entries = getCalendarEntriesForRange(data, '2026-12-23', '2027-01-22');
+  assert.deepEqual(entries['2027-01-02'].map(row => [row.id,row.startTime]), [['annual',undefined],['due','18:00']]);
+});

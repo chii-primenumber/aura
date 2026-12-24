@@ -64,7 +64,7 @@ fn resolve_aura_exe(repo_root: &Path) -> PathBuf {
 }
 
 fn pack_payload(repo_root: &Path, out_dir: &Path) {
-    let version = env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "1.0.0-a".into());
+    let version = env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "1.1.0".into());
 
     let mut inputs: Vec<(String, PathBuf)> = Vec::new();
     let aura_exe = resolve_aura_exe(repo_root);

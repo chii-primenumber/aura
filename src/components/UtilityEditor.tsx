@@ -71,14 +71,16 @@ export function UtilityEditor({
         {isControls ? (
           <ControlLayoutEditor cards={cards} onChange={setCards} cols={widget.cols} rows={widget.rows} style={style}/>
         ) : memo ? (
-          <textarea
+          <ScrollArea className="aura-text-editor h-60" contentClassName="min-h-full flex flex-col">
+            <textarea
             ref={area}
             aria-label="备忘录正文"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="h-60 resize-none leading-6"
+            className="resize-none leading-6"
             placeholder="写点什么…"
           />
+          </ScrollArea>
         ) : (
           <>
             <form

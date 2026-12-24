@@ -28,10 +28,9 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await click('163');await p.getByText(/打开设置 → POP3/).waitFor();
  await click('Gmail');await p.getByText(/两步验证/).waitFor();
  await open('weather&dark');await p.getByText('工作文档',{exact:true}).first().waitFor();
- await tool('open-inbox');await click('Windows');
- const sw=p.getByRole('switch',{name:/实时接收/});await sw.click();
- await p.getByText('下载完成',{exact:true}).waitFor();await shot('inbox');
- await sw.click();await p.keyboard.press('Escape');await sleep();
+ await open('utilities&kind=notifications&light');
+ await p.locator('.u-notices').first().waitFor();
+ await shot('inbox',p.locator('[data-widget-kind="notifications"]').first());
  await tool('open-files');await shot('files');await p.keyboard.press('Escape');await sleep();
  await tool('open-search');await p.getByPlaceholder(/搜索应用/).fill('wd');await sleep();await shot('search');
  await p.setViewportSize({width:980,height:676});await open('showcase&dark&material=google');await sleep(1200);

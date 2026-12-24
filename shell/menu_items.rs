@@ -12,7 +12,6 @@
         ("11_controls", "新建控制中心", "new-control-center"),
         ("12_mail", "新建邮箱收件箱", "new-mail"),
         ("13_search", "全局搜索", "open-search"),
-        ("14_inbox", "通知中心", "open-inbox"),
         ("15_files", "智能文件管理", "open-files"),
         ("16_layouts", "切换布局…", "open-layouts"),
         ("17_guide", "使用引导", "open-guide"),

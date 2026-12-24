@@ -919,7 +919,7 @@ export const FileCabinetWidget: React.FC<FileCabinetWidgetProps> = React.memo(({
               )}
               <span
                 className={`truncate text-[13px] tracking-tight ${expressive ? 'font-bold' : 'font-semibold'}`}
-                title="双击重命名"
+                data-aura-tip="双击重命名"
                 onDoubleClick={(e) => {
                   e.stopPropagation();
                   if (Date.now() < suppressCardClickRef.current) return;
@@ -960,7 +960,7 @@ export const FileCabinetWidget: React.FC<FileCabinetWidgetProps> = React.memo(({
                       <button
                         key={id}
                         type="button"
-                        title={label}
+                        data-aura-tip={label}
                         aria-label={label}
                         aria-pressed={active}
                         onClick={() => onUpdateConfig(widget.id, { layout: id })}
@@ -985,7 +985,7 @@ export const FileCabinetWidget: React.FC<FileCabinetWidgetProps> = React.memo(({
               ) : (
                 <button
                   type="button"
-                  title="切换布局（列表 / 卡片 / 紧凑）"
+                  data-aura-tip="切换布局（列表 / 卡片 / 紧凑）"
                   aria-label="切换布局"
                   onClick={cycleLayout}
                   className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-100"
@@ -1007,7 +1007,7 @@ export const FileCabinetWidget: React.FC<FileCabinetWidgetProps> = React.memo(({
 
               <button
                 type="button"
-                title={path === DESKTOP ? "打开桌面" : path ? `在资源管理器中打开：${path}` : '添加文件或文件夹'}
+                data-aura-tip={path === DESKTOP ? "打开桌面" : path ? `在资源管理器中打开：${path}` : '添加文件或文件夹'}
                 aria-label={path ? '在资源管理器中打开' : '添加文件或文件夹'}
                 onClick={() => path ? void window.aura.launchItem(path) : onOpenPicker(widget.id)}
                 className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-100"
@@ -1151,7 +1151,7 @@ export const FileCabinetWidget: React.FC<FileCabinetWidgetProps> = React.memo(({
                         >
                           <button
                             type="button"
-                            title="打开所在位置"
+                            data-aura-tip="打开所在位置"
                             aria-label="打开所在位置"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -1163,7 +1163,7 @@ export const FileCabinetWidget: React.FC<FileCabinetWidgetProps> = React.memo(({
                           </button>
                           {!path && <button
                             type="button"
-                            title="移出引用（保留原文件）"
+                            data-aura-tip="移出引用（保留原文件）"
                             aria-label="移出引用"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -1227,7 +1227,7 @@ export const FileCabinetWidget: React.FC<FileCabinetWidgetProps> = React.memo(({
                           >
                             <button
                               type="button"
-                              title="打开所在位置"
+                              data-aura-tip="打开所在位置"
                               aria-label="打开所在位置"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -1239,7 +1239,7 @@ export const FileCabinetWidget: React.FC<FileCabinetWidgetProps> = React.memo(({
                             </button>
                             {!path && <button
                               type="button"
-                              title="移出引用（保留原文件）"
+                              data-aura-tip="移出引用（保留原文件）"
                               aria-label="移出引用"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -1306,7 +1306,7 @@ export const FileCabinetWidget: React.FC<FileCabinetWidgetProps> = React.memo(({
                       </span>
                       {!path && <button
                         type="button"
-                        title="移出引用（保留原文件）"
+                        data-aura-tip="移出引用（保留原文件）"
                         aria-label="移出引用"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {

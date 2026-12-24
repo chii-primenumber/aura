@@ -1,3 +1,4 @@
+import { AuraSelect } from './AuraSelect';
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
@@ -450,17 +451,17 @@ export function MailModal({ accountId, initialMode, initialUid, onClose }: MailM
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium">
                 <span className="md3-muted">加密</span>
-                <select
+                <AuraSelect
                   aria-label="IMAP 加密"
                   value={form.imapSecurity}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, imapSecurity: e.target.value as MailSecurity }))
+                  onValueChange={(nextValue) =>
+                    setForm((p) => ({ ...p, imapSecurity: nextValue as MailSecurity }))
                   }
                   className="h-[41px] rounded-[14px] bg-[var(--md-sys-color-surface-container-highest)] px-2.5 text-sm text-[var(--md-sys-color-on-surface)]"
                 >
                   <option value="tls">SSL/TLS</option>
                   <option value="starttls">STARTTLS</option>
-                </select>
+                </AuraSelect>
               </label>
             </div>
 
@@ -488,17 +489,17 @@ export function MailModal({ accountId, initialMode, initialUid, onClose }: MailM
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium">
                 <span className="md3-muted">加密</span>
-                <select
+                <AuraSelect
                   aria-label="SMTP 加密"
                   value={form.smtpSecurity}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, smtpSecurity: e.target.value as MailSecurity }))
+                  onValueChange={(nextValue) =>
+                    setForm((p) => ({ ...p, smtpSecurity: nextValue as MailSecurity }))
                   }
                   className="h-[41px] rounded-[14px] bg-[var(--md-sys-color-surface-container-highest)] px-2.5 text-sm text-[var(--md-sys-color-on-surface)]"
                 >
                   <option value="tls">SSL/TLS</option>
                   <option value="starttls">STARTTLS</option>
-                </select>
+                </AuraSelect>
               </label>
             </div>
 
@@ -693,13 +694,15 @@ export function MailModal({ accountId, initialMode, initialUid, onClose }: MailM
                 onChange={(e) => setSubject(e.target.value)}
               />
             </label>
+            <ScrollArea className="aura-text-editor h-48" contentClassName="min-h-full flex flex-col">
             <textarea
               aria-label="邮件正文"
-              className="h-48 resize-none leading-6"
+              className="resize-none leading-6"
               placeholder="输入正文…"
               value={body}
               onChange={(e) => setBody(e.target.value)}
             />
+          </ScrollArea>
             <div className="flex items-center justify-end gap-2">
               <button type="button" className="md3-btn md3-btn-text" onClick={onClose}>
                 取消

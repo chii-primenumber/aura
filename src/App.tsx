@@ -1155,7 +1155,7 @@ export const App: React.FC<{
   );
 
   const updateUtility = useCallback((id: string, patch: Partial<UtilityConfig>) => {
-    setWidgets(prev => prev.map(w => w.id === id && (w.kind === 'memo' || w.kind === 'todo' || w.kind === 'controls' || w.kind === 'mail')
+    setWidgets(prev => prev.map(w => w.id === id && (w.kind === 'calendar' || w.kind === 'memo' || w.kind === 'todo' || w.kind === 'controls' || w.kind === 'mail')
       ? { ...w, config: { ...w.config as UtilityConfig, ...patch } } : w));
   }, [setWidgets]);
 
@@ -1325,7 +1325,7 @@ export const App: React.FC<{
         createStyledWidget('memo','paper',3,3,pos);
       } else if (action === 'new-mail') {
         createStyledWidget('mail', 'inbox', 4, 3, pos);
-      } else if (action === 'open-inbox' || action === 'open-files' || action === 'open-settings' || action === 'open-search' || action === 'open-layouts') {
+      } else if (action === 'open-files' || action === 'open-settings' || action === 'open-search' || action === 'open-layouts') {
         setHiddenFolderId(null);
         setExpandedFolderId(null);
         setExpandedWeatherId(null);
@@ -2758,10 +2758,7 @@ export const App: React.FC<{
                   onMoveWidget={handleMoveWidget}
                   onDragActiveChange={setIsDraggingFolder}
                   onUpdateConfig={handleUpdateCustomWidgetConfig}
-                  onNotify={message => {
-                    setNotice(message);
-                    if (isTauri()) void invoke('notifications',{op:'widget',id:message.slice(0,200)}).catch(console.error);
-                  }}
+                  onNotify={setNotice}
                   onContextMenu={handleWidgetContextMenu}
                 />
               );

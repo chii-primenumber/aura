@@ -1,3 +1,4 @@
+import { AuraSelect } from './components/AuraSelect';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
@@ -1250,20 +1251,20 @@ export function MailWindowApp({ embedded }: { embedded?: EmbeddedMail }) {
                     </label>
                     <label className="flex flex-col gap-1">
                       <span className="text-[11.5px] font-medium md3-muted">加密</span>
-                      <select
+                      <AuraSelect aria-label="IMAP 加密"
                         className="md3-input w-full px-2.5"
                         style={{ height: 40, fontSize: 12.5 }}
                         value={form.imapSecurity}
-                        onChange={(e) =>
+                        onValueChange={(nextValue) =>
                           setForm((prev) => ({
                             ...prev,
-                            imapSecurity: e.target.value as MailSecurity,
+                            imapSecurity: nextValue as MailSecurity,
                           }))
                         }
                       >
                         <option value="tls">SSL/TLS</option>
                         <option value="starttls">STARTTLS</option>
-                      </select>
+                      </AuraSelect>
                     </label>
                   </div>
 
@@ -1293,20 +1294,20 @@ export function MailWindowApp({ embedded }: { embedded?: EmbeddedMail }) {
                     </label>
                     <label className="flex flex-col gap-1">
                       <span className="text-[11.5px] font-medium md3-muted">加密</span>
-                      <select
+                      <AuraSelect aria-label="SMTP 加密"
                         className="md3-input w-full px-2.5"
                         style={{ height: 40, fontSize: 12.5 }}
                         value={form.smtpSecurity}
-                        onChange={(e) =>
+                        onValueChange={(nextValue) =>
                           setForm((prev) => ({
                             ...prev,
-                            smtpSecurity: e.target.value as MailSecurity,
+                            smtpSecurity: nextValue as MailSecurity,
                           }))
                         }
                       >
                         <option value="tls">SSL/TLS</option>
                         <option value="starttls">STARTTLS</option>
-                      </select>
+                      </AuraSelect>
                     </label>
                   </div>
 
@@ -1761,12 +1762,10 @@ export function MailWindowApp({ embedded }: { embedded?: EmbeddedMail }) {
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                   />
-                  {embedded ? (
                     <ScrollArea className={'mail-compose-scroll flex-1 min-h-0' + scrollTone}
                       contentClassName="min-h-full" trackInset={6}>
                       {composeInput}
                     </ScrollArea>
-                  ) : composeInput}
                 </div>
               </form>
             ) : !selectedMsgKey ? (
@@ -1851,7 +1850,7 @@ export function MailWindowApp({ embedded }: { embedded?: EmbeddedMail }) {
                             }
                           : { width: 30, height: 30, color: 'var(--md-sys-color-error)' }
                       }
-                      title={currentIsTrash ? '彻底删除' : '移到垃圾箱'}
+                      aria-label={currentIsTrash ? '彻底删除' : '移到垃圾箱'} data-aura-tip={currentIsTrash ? '彻底删除' : '移到垃圾箱'}
                       onClick={() => {
                         if (currentIsTrash) void handleDeletePermanent(detail);
                         else void handleMove(detail, 'trash');

@@ -639,7 +639,6 @@ fn reminder_loop(svc: Arc<(Mutex<PlannerService>, Condvar)>) {
         };
 
         for item in due_list {
-            crate::inbox::push(item.source, &item.title, &item.detail);
             let _ = crate::notify::send_toast(
                 "Aura 提醒",
                 &item.title,

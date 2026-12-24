@@ -546,7 +546,7 @@ const OnboardingModal: React.FC<OnboardingModalProps> = ({
           <div className="flex items-center gap-2">
             <div
               className="md3-palette-chip"
-              title={`已从当前壁纸自动提取主色 ${palette.seed}`}
+              data-aura-tip={`已从当前壁纸自动提取主色 ${palette.seed}`}
             >
               <Palette size={12} />
               <span className="md3-swatch" style={{ background: palette.primary }} />

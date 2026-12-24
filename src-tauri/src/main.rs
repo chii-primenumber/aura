@@ -9,7 +9,6 @@ mod file_drop;
 mod mail;
 mod mcp;
 mod notify;
-mod inbox;
 mod system_notifications;
 mod occlusion;
 mod planner;
@@ -955,7 +954,7 @@ fn tray_menu_command(
         | "new-weather-clock" | "new-calendar" | "new-todo" | "new-memo" | "open-guide"
         | "new-control-center"
         | "new-mail"
-        | "open-inbox" | "open-files" | "open-search" | "open-layouts" | "new-desktop-files"
+        | "open-files" | "open-search" | "open-layouts" | "new-desktop-files"
         | "open-settings" => {
             emit_tray_action(&app, &command, None);
             Ok(serde_json::Value::Null)
@@ -1909,11 +1908,9 @@ fn main() {
             pick_folders,
             pick_mapping,
             list_directory,
-            inbox::notifications,
             system_notifications::read_windows_notifications,
             system_notifications::live_notifications,
             library::browse_files,
-            inbox::unread_count,
             library::layout_library,
             library::start_menu_entries,
             library::cabinet_metadata,
@@ -1993,7 +1990,6 @@ fn main() {
         .setup(move |app| {
             let handle = app.handle().clone();
             library::register_search(handle.clone());
-            inbox::init(handle.clone());
             let active_dir = rt_setup.data_dir();
             mail::init(handle.clone(), active_dir.clone());
             planner::init(handle.clone(), active_dir.clone());

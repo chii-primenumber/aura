@@ -1,0 +1,65 @@
+// Same isolated Edge + playwright-core environment as release-ui.cjs.
+const {chromium}=require('playwright-core'), assert=require('node:assert/strict');
+(async()=>{
+  const {createServer}=await import('vite');
+  const server=await createServer({server:{port:5189,strictPort:true}});
+  await server.listen();
+  const b=await chromium.launch({channel:'msedge',headless:true});
+  try{
+  const p=await b.newPage();
+  const errors = [];
+  p.on('pageerror',e => errors.push(e.message));
+  p.setDefaultTimeout(3400);
+  await p.setViewportSize({width:1750,height:1380});
+  const go=async kind=>{await p.goto('http://localhost:5189/?preview=utilities&kind='+kind+'&all&light&material=google');await p.locator('[data-widget-kind="'+kind+'"]').first().waitFor();await p.waitForTimeout(400)};
+  await go('notifications');
+  const notices=p.locator('.u-notices');
+  assert.equal(await notices.count(),6);
+  await p.locator('.u-notice-copy').first().click();
+  await p.getByText('演示文档.pdf',{exact:true}).first().waitFor();
+  await p.getByLabel('标为已读',{exact:true}).first().click();
+  assert.equal(await notices.last().locator('.u-notice').count(),1);
+  await p.getByLabel('从小部件隐藏',{exact:true}).first().click();
+  assert.equal(await notices.first().locator('.u-notice').count(),1);
+  await p.locator('.u-notices [role=switch]').first().click();
+  assert.equal(await p.locator('.u-notice').count(),0);
+  await p.locator('.u-notices-empty').first().click();
+  await p.locator('.u-notice').first().waitFor();
+  console.log('notify ok');
+  await go('calendar');
+  const switches = p.locator('.u-cal-switch');
+  assert.equal(await switches.count(), 13);
+  for (const button of await switches.all()) await button.click();
+  assert.equal(await p.locator('.u-cal-list').count(), 13);
+  for (const button of await switches.all()) await button.click();
+  assert.equal(await p.locator('.u-cal-list').count(), 0);
+  await switches.first().click();
+  const scroll=p.locator('.u-cal-list .aura-scroll-root').first();
+  await scroll.evaluate(n=>n.style.zoom='0.8');
+  await p.waitForTimeout(150);
+  await scroll.hover();
+  const thumb=scroll.locator('.aura-scroll-thumb'),track=scroll.locator('.aura-scroll-track');
+  const t=await thumb.boundingBox(), r=await track.boundingBox();
+  await p.mouse.move(t.x+t.width/2,t.y+t.height/2);
+  await p.mouse.down();await p.mouse.move(t.x+t.width/2,t.y+t.height/2+(r.height-t.height)*.5,{steps:5});await p.mouse.up();
+  const ratio=await scroll.locator('.aura-scroll-viewport').evaluate(n=>n.scrollTop/(n.scrollHeight-n.clientHeight));
+  console.log('80% zoom drag',ratio);assert(Math.abs(ratio-.5)<.04);
+  await scroll.locator('.aura-scroll-viewport').evaluate(n=>n.scrollTop=0);
+  await p.locator('.u-cal-line').first().click();
+  await p.locator('.p-action-btn').first().click();
+  const field=p.getByRole('combobox',{name:'重复'});
+  await field.click();
+  await p.getByRole('option',{name:'每年'}).click();
+  assert.match(await field.innerText(),/每年/);
+  await field.click();await p.keyboard.press('Escape');await field.waitFor();
+  assert.equal(await p.locator('[role=listbox]').count(),0);
+  const reminder=p.getByRole('combobox',{name:'提醒'});
+  await reminder.click();await p.keyboard.press('End');await p.keyboard.press('Enter');
+  assert.match(await reminder.innerText(), /提前 1 天/);
+  await go('todo');
+  await p.locator('.u-todo').first().click({position:{x:10,y:10}});
+  const sort=p.getByRole('combobox',{name:'排序方式'});
+  await sort.click();await p.getByRole('option',{name:'按优先级'}).click();assert.match(await sort.innerText(), /按优先级/);
+  assert.deepEqual(errors, []);
+  }finally{await b.close();await server.close()}
+})().catch(e=>{console.error(e);process.exit(1)})

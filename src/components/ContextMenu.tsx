@@ -1,5 +1,6 @@
+import { AuraSelect } from './AuraSelect';
 import { DESKTOP, SORT_LABELS } from '../utils/cabinet';
-import { Search, PanelsTopLeft, Bell as InboxBell, Files as SmartFiles } from 'lucide-react';
+import { Search, PanelsTopLeft, Files as SmartFiles } from 'lucide-react';
 import { WidgetDetail } from './WidgetDetail';
 import { UtilityEditor } from './UtilityEditor';
 import { ResizeFrame } from './ResizeFrame';
@@ -304,6 +305,8 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
           onClick={(e) => e.stopPropagation()}
           onSubmit={(e) => {
             e.preventDefault();
+            const invalid = e.currentTarget.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
+            if (invalid) { invalid.focus(); return; }
             onSaveCustomConfig?.(menu.widget.id, customDraft);
             onClose();
           }}
@@ -311,7 +314,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.97, y: 4 }}
           transition={SPRINGS.snappy}
-          className="md3-dialog flex w-[340px] max-w-[92vw] flex-col gap-4 p-5"
+          className="md3-dialog flex max-h-[86vh] w-[360px] max-w-[92vw] flex-col gap-4 p-5"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-[17px] font-medium tracking-tight">{customEntry.manifest.name}</h3>
@@ -319,7 +322,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
               <X size={16} />
             </button>
           </div>
-          <div className="flex flex-col gap-3">
+          <ScrollArea className="min-h-0" contentClassName="flex flex-col gap-3 pr-3">
             {schema.map((field) => {
               const rawVal = customDraft[field.key] ?? field.default;
               if (field.type === 'boolean') {
@@ -344,15 +347,15 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
                 return (
                   <label key={field.key} className="flex flex-col gap-1">
                     <span className="text-[12px] font-medium md3-muted">{field.label}</span>
-                    <select
+                    <AuraSelect aria-label={field.label}
                       className="md3-select w-full"
                       value={String(rawVal ?? '')}
-                      onChange={(e) => setCustomDraft((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                      onValueChange={(nextValue) => setCustomDraft((prev) => ({ ...prev, [field.key]: nextValue }))}
                     >
                       {(field.options ?? []).map((opt) => (
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                       ))}
-                    </select>
+                    </AuraSelect>
                   </label>
                 );
               }
@@ -373,15 +376,27 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
               }
               if (field.type === 'color') {
                 return (
-                  <label key={field.key} className="flex items-center justify-between gap-2 rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-3 py-2">
-                    <span className="text-[13px] font-medium">{field.label}</span>
-                    <input
-                      type="color"
-                      className="h-7 w-10 cursor-pointer rounded border-0 bg-transparent"
-                      value={String(rawVal ?? '#3b82f6')}
-                      onChange={(e) => setCustomDraft((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                    />
-                  </label>
+                  <fieldset key={field.key} className="flex min-w-0 flex-col gap-2 rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-3">
+                    <label className="flex items-center gap-2">
+                      <span className="flex-1 text-[13px] font-medium">{field.label}</span>
+                      <span className="size-6 rounded-full border border-current/20" style={{backgroundColor: String(rawVal ?? '#3b82f6')}} />
+                      <input className="md3-input w-28" maxLength={7} placeholder="#3b82f6"
+                        aria-invalid={!/^#[a-f0-9]{6}$/i.test(String(rawVal ?? '#3b82f6'))}
+                        value={String(rawVal ?? '#3b82f6')} onChange={e => {
+                          const color = e.target.value;
+                          setCustomDraft(prev => ({ ...prev, [field.key]: color }));
+                        }} />
+                    </label>
+                    <div className="flex flex-wrap justify-between gap-1">
+                      {['#dc4958','#eb8528','#e2b839','#329960','#128e98','#3b82f6','#8855cc','#222222','#ffffff'].map(color =>
+                        <button key={color} type="button" aria-label={color} data-aura-tip={color}
+                          className="size-6 cursor-pointer rounded-full border border-current/20 hover:scale-110"
+                          style={{backgroundColor: color}}
+                          onClick={() => setCustomDraft(prev => ({ ...prev, [field.key]: color }))} />)}
+                    </div>
+                    {!/^#[a-f0-9]{6}$/i.test(String(rawVal ?? '#3b82f6')) &&
+                      <span role="alert" className="text-xs text-[var(--md-sys-color-error)]">请输入六位色值，例如 #3b82f6</span>}
+                  </fieldset>
                 );
               }
               return (
@@ -396,8 +411,8 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
                 </label>
               );
             })}
-          </div>
-          <div className="flex justify-end gap-2 pt-1">
+          </ScrollArea>
+          <div className="flex shrink-0 justify-end gap-2 pt-1">
             <button type="button" className="md3-btn md3-btn-text" onClick={onClose}>取消</button>
             <button type="submit" className="md3-btn md3-btn-filled">保存</button>
           </div>
@@ -919,7 +934,6 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({
         {menu.type !== 'item' && menu.type !== 'cabinet-item' && <>
           <div className="my-1 h-px md3-divider" />
           <MenuRow icon={<Search size={15}/>} label="全局搜索" onClick={() => onTool('search')} />
-          <MenuRow icon={<InboxBell size={15}/>} label="通知中心" onClick={() => onTool('inbox')} />
           <MenuRow icon={<SmartFiles size={15}/>} label="智能文件管理" onClick={() => onTool('files')} />
           <MenuRow icon={<PanelsTopLeft size={15}/>} label="切换布局…" onClick={() => onTool('layouts')} />
           <MenuRow icon={<Settings size={15}/>} label="设置…" onClick={onOpenSettings}/>

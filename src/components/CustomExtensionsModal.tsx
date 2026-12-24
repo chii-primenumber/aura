@@ -288,7 +288,7 @@ export const CustomExtensionsModal: React.FC<CustomExtensionsModalProps> = ({
                           <button
                             type="button"
                             aria-label="打开目录"
-                            title="打开目录"
+                            data-aura-tip="打开目录"
                             className="md3-icon-btn"
                             onClick={() => void extensionsOpenDir('material', mat.id)}
                           >
@@ -297,7 +297,7 @@ export const CustomExtensionsModal: React.FC<CustomExtensionsModalProps> = ({
                           <button
                             type="button"
                             aria-label="删除"
-                            title="删除"
+                            data-aura-tip="删除"
                             disabled={!!busy}
                             className="md3-icon-btn text-[var(--md-sys-color-error)]"
                             onClick={() =>
@@ -430,7 +430,7 @@ export const CustomExtensionsModal: React.FC<CustomExtensionsModalProps> = ({
                         <button
                           type="button"
                           aria-label="打开目录"
-                          title="打开目录"
+                          data-aura-tip="打开目录"
                           className="md3-icon-btn"
                           onClick={() => void extensionsOpenDir('widget', w.id)}
                         >
@@ -439,7 +439,7 @@ export const CustomExtensionsModal: React.FC<CustomExtensionsModalProps> = ({
                         <button
                           type="button"
                           aria-label="删除"
-                          title="删除"
+                          data-aura-tip="删除"
                           disabled={!!busy}
                           className="md3-icon-btn text-[var(--md-sys-color-error)]"
                           onClick={() => void runAction(`del-${w.id}`, () => extensionsDelete('widget', w.id))}
@@ -457,7 +457,7 @@ export const CustomExtensionsModal: React.FC<CustomExtensionsModalProps> = ({
           {tab === 'spec' && (
             <>
               <div className="flex flex-wrap items-center gap-2 rounded-[16px] bg-[var(--md-sys-color-surface-container-low)] p-2.5">
-                <span className="min-w-0 flex-1 truncate font-mono text-[11px] opacity-75" title={spec?.specPath ?? snapshot.specPath}>
+                <span className="min-w-0 flex-1 truncate font-mono text-[11px] opacity-75" data-aura-tip={spec?.specPath ?? snapshot.specPath}>
                   {spec?.specPath || snapshot.specPath || 'SPEC.md'}
                 </span>
                 <button

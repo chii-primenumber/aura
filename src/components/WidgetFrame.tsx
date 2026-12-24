@@ -238,7 +238,7 @@ export function WidgetFrame({
       start.moved = true;
       draggingRef.current = true;
       setIsDragging(true);
-      if (['calendar', 'controls', 'mail', 'memo', 'todo'].includes(widget.kind)) {
+      if (['calendar', 'controls', 'notifications', 'mail', 'memo', 'todo'].includes(widget.kind)) {
         setSettling(true);
       }
       onDragActiveChange(true);

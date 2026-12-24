@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { motion } from 'motion/react';
-import { X, Search, PanelsTopLeft, Trash2, Save, Bell, Files } from 'lucide-react';
+import { X, Search, PanelsTopLeft, Trash2, Save, Files } from 'lucide-react';
 import type { AppState, DesktopTool, DesktopCommand } from '../types';
 import { SPRINGS } from '../motion/tokens';
 import { ScrollArea } from './ScrollArea';
@@ -74,12 +74,11 @@ function Layouts({state, onRestore}: Props) {
 }
 
 const Finder = React.lazy(()=>import('./Finder'));
-const NotificationCenter = React.lazy(()=>import('./NotificationCenter'));
 
 export default function DesktopTools(props: Props) {
   const search = props.mode === 'search';
   const [title,Icon] = ({
-    search:['全局搜索',Search], files:['智能文件管理',Files], inbox:['通知中心',Bell], layouts:['切换布局',PanelsTopLeft]
+    search:['全局搜索',Search], files:['智能文件管理',Files], layouts:['切换布局',PanelsTopLeft]
   } as const)[props.mode];
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.isComposing) props.onClose(); };
@@ -100,7 +99,7 @@ export default function DesktopTools(props: Props) {
         <button className="md3-icon-btn" aria-label="关闭" onClick={props.onClose}><X size={18}/></button>
       </header>
       <React.Suspense fallback={<div className="m-auto text-sm md3-muted">加载中…</div>}>
-        {props.mode==='layouts'?<Layouts {...props}/>:props.mode==='inbox'?<NotificationCenter/>:<Finder {...props}/>}
+        {props.mode==='layouts'?<Layouts {...props}/>:<Finder {...props}/>}
       </React.Suspense>
     </motion.div>
   </motion.div>;

@@ -29,5 +29,5 @@ int wmain(){
         count++;
     }
     printf("commands=%d\n",count);
-    return count==18 && state==ECS_ENABLED ? 0 : 1;
+    return count==17 && state==ECS_ENABLED ? 0 : 1;
 }

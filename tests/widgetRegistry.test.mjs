@@ -114,7 +114,7 @@ test('widget registry supports both weather-clock and file-cabinet cleanly', () 
   );
 });
 
-for (const kind of ['calendar','music','resources','controls','mail','memo','todo']) {
+for (const kind of ['calendar','music','resources','controls','notifications','mail','memo','todo']) {
   test(kind + ' styles round-trip with supported sizes and independent content', () => {
     const def = getWidgetDefinition(kind);
     assert.ok(def.styles.length >= 2);
@@ -193,4 +193,16 @@ test('mailPresets detect providers and format sizes cleanly', async () => {
   assert.equal(formatAttachmentSize(512), '512 B');
   assert.equal(formatAttachmentSize(2048), '2 KB');
   assert.equal(formatAttachmentSize(1_572_864), '1.5 MB');
+});
+
+test('Windows toast filtering follows mounted mail entries without hiding unrelated alerts', async () => {
+  const source = readFileSync(new URL('../src/widgets/notificationFilter.ts', import.meta.url), 'utf8');
+  const js = ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+  const { excludeWidgetMail } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
+  const mail = {subject:'周报', fromName:'小王', fromEmail:'w@example.org', dateTs:100};
+  const row = {app:'Outlook', title:'周报', detail:'内容', time:100000};
+  const rows = [row, {...row,app:'Chrome',title:'小王',detail:'周报\n正文'},
+    {...row,app:'会议'}, {...row,time:5000000}, {...row,title:'其他邮件'}];
+  assert.equal(excludeWidgetMail(rows, []), rows);
+  assert.deepEqual(excludeWidgetMail(rows, [mail]), rows.slice(2));
 });

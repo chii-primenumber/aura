@@ -28,7 +28,6 @@ export const ALL_CONTROL_TILES: ReadonlyArray<ControlTileMeta> = [
   { id: 'dnd', label: '请勿打扰', stateful: true },
   { id: 'mute', label: '静音', stateful: true },
   { id: 'recycle', label: '回收站', stateful: true },
-  { id: 'inbox', label: '通知中心', stateful: false },
   { id: 'files', label: '智能文件管理', stateful: false },
   { id: 'search', label: '全局搜索', stateful: false },
   { id: 'layouts', label: '切换布局', stateful: false },

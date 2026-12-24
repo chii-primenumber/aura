@@ -31,7 +31,7 @@ struct Commands final : RuntimeClass<Classic,IEnumExplorerCommand>, Counted {
     ULONG current = 1;
     HRESULT STDMETHODCALLTYPE Next(ULONG count,IExplorerCommand **out,ULONG *fetched) override;
     HRESULT STDMETHODCALLTYPE Skip(ULONG n) override {
-        if(n>19-current){current=19;return S_FALSE;}
+        if(n>18-current){current=18;return S_FALSE;}
         current+=n;return S_OK;
     }
     HRESULT STDMETHODCALLTYPE Reset() override { current=1;return S_OK; }
@@ -44,7 +44,7 @@ struct Commands final : RuntimeClass<Classic,IEnumExplorerCommand>, Counted {
 struct Command final : RuntimeClass<Classic,IExplorerCommand>, Counted {
     ULONG id=0;
     HRESULT STDMETHODCALLTYPE GetTitle(IShellItemArray*,LPWSTR *s) override {
-        static const wchar_t* labels[]={L"Aura",L"新建大文件夹 (2×2)",L"新建小文件夹 (1×1)",L"添加独立图标…",L"新建文件柜",L"添加桌面文件",L"添加小组件…",L"新建天气时钟",L"新建日历",L"新建待办",L"新建备忘录",L"新建控制中心",L"新建邮箱收件箱",L"全局搜索",L"通知中心",L"智能文件管理",L"切换布局…",L"使用引导",L"设置…"};
+        static const wchar_t* labels[]={L"Aura",L"新建大文件夹 (2×2)",L"新建小文件夹 (1×1)",L"添加独立图标…",L"新建文件柜",L"添加桌面文件",L"添加小组件…",L"新建天气时钟",L"新建日历",L"新建待办",L"新建备忘录",L"新建控制中心",L"新建邮箱收件箱",L"全局搜索",L"智能文件管理",L"切换布局…",L"使用引导",L"设置…"};
         return SHStrDupW(labels[id],s);
     }
     HRESULT STDMETHODCALLTYPE GetIcon(IShellItemArray*,LPWSTR *s) override {
@@ -61,7 +61,7 @@ struct Command final : RuntimeClass<Classic,IExplorerCommand>, Counted {
     }
     HRESULT STDMETHODCALLTYPE Invoke(IShellItemArray*,IBindCtx*) override {
         if(!id || !enabled())return E_ACCESSDENIED;
-        static const wchar_t* args[]={L"",L"--action=new-large",L"--action=new-small",L"--action=new-desktop-icon",L"--action=new-file-cabinet",L"--action=new-desktop-files",L"--action=open-widget-gallery",L"--action=new-weather-clock",L"--action=new-calendar",L"--action=new-todo",L"--action=new-memo",L"--action=new-control-center",L"--action=new-mail",L"--action=open-search",L"--action=open-inbox",L"--action=open-files",L"--action=open-layouts",L"--action=open-guide",L"--action=open-settings"};
+        static const wchar_t* args[]={L"",L"--action=new-large",L"--action=new-small",L"--action=new-desktop-icon",L"--action=new-file-cabinet",L"--action=new-desktop-files",L"--action=open-widget-gallery",L"--action=new-weather-clock",L"--action=new-calendar",L"--action=new-todo",L"--action=new-memo",L"--action=new-control-center",L"--action=new-mail",L"--action=open-search",L"--action=open-files",L"--action=open-layouts",L"--action=open-guide",L"--action=open-settings"};
         wchar_t path[MAX_PATH]{},line[MAX_PATH+64]{};
         if(FAILED(executable(path)))return E_FAIL;
         StringCchPrintfW(line,ARRAYSIZE(line),L"\"%s\" %s",path,args[id]);
@@ -78,7 +78,7 @@ struct Command final : RuntimeClass<Classic,IExplorerCommand>, Counted {
 HRESULT Commands::Next(ULONG count,IExplorerCommand **out,ULONG *fetched) {
     if(!out || (!fetched && count!=1))return E_POINTER;
     ULONG n=0;
-    while(n<count && current<19){
+    while(n<count && current<18){
         auto cmd=Make<Command>();
         if(!cmd){while(n)out[--n]->Release();return E_OUTOFMEMORY;}
         cmd->id=current++;out[n++]=cmd.Detach();

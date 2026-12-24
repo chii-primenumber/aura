@@ -1,3 +1,4 @@
+import { AuraSelect } from './AuraSelect';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   Bell,
@@ -267,17 +268,17 @@ export function TodoDetail({ dark, material, weekStartsOn = 'monday', onClose }:
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
-          <select
+          <AuraSelect
             className="md3-select p-input-sm"
             aria-label="排序方式"
             value={sort}
-            onChange={(e) => setSort(e.target.value as TodoSort)}
+            onValueChange={(nextValue) => setSort(nextValue as TodoSort)}
           >
             <option value="default">智能排序</option>
             <option value="priority">按优先级</option>
             <option value="dueDate">按截止日</option>
             <option value="createdAt">按创建时间</option>
-          </select>
+          </AuraSelect>
           <button type="button" className="md3-icon-btn" aria-label="关闭待办" onClick={onClose}>
             <X size={18} />
           </button>
@@ -400,27 +401,27 @@ export function TodoDetail({ dark, material, weekStartsOn = 'monday', onClose }:
               </button>
             </div>
             <div className="p-quick-meta">
-              <select
+              <AuraSelect aria-label="分类"
                 className="md3-select p-chip-select"
                 value={categoryId !== 'all' ? categoryId : draftCat}
-                onChange={(e) => setDraftCat(e.target.value)}
+                onValueChange={(nextValue) => setDraftCat(nextValue)}
               >
                 {data.categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
-              </select>
-              <select
+              </AuraSelect>
+              <AuraSelect aria-label="优先级"
                 className="md3-select p-chip-select"
                 value={draftPriority}
-                onChange={(e) => setDraftPriority(e.target.value as Priority)}
+                onValueChange={(nextValue) => setDraftPriority(nextValue as Priority)}
               >
                 <option value="none">无优先级</option>
                 <option value="low">低优先级</option>
                 <option value="medium">中优先级</option>
                 <option value="high">高优先级</option>
-              </select>
+              </AuraSelect>
               <PlannerDatePicker
                 variant="chip"
                 placeholder="日期"
@@ -431,17 +432,17 @@ export function TodoDetail({ dark, material, weekStartsOn = 'monday', onClose }:
                 weekStartsOn={weekStartsOn}
                 ariaLabel="截止日期"
               />
-              <select
+              <AuraSelect aria-label="提醒"
                 className="md3-select p-chip-select"
                 value={draftReminder ?? ''}
-                onChange={(e) => setDraftReminder(e.target.value === '' ? null : Number(e.target.value))}
+                onValueChange={(nextValue) => setDraftReminder(nextValue === '' ? null : Number(nextValue))}
               >
                 {REMINDER_OPTIONS.map((opt) => (
                   <option key={String(opt.value)} value={opt.value ?? ''}>
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </AuraSelect>
             </div>
           </form>
 
@@ -524,7 +525,7 @@ export function TodoDetail({ dark, material, weekStartsOn = 'monday', onClose }:
                         className="p-icon-btn p-entry-edit-btn"
                         data-active={selectedKey === item.key}
                         aria-label="编辑条目"
-                        title="编辑条目"
+                        data-aura-tip="编辑条目"
                         onClick={() =>
                           setSelectedKey((cur) => (cur === item.key ? null : item.key))
                         }
@@ -579,31 +580,31 @@ export function TodoDetail({ dark, material, weekStartsOn = 'monday', onClose }:
               <div className="p-field-grid">
                 <label className="p-field">
                   <span>分类</span>
-                  <select
+                  <AuraSelect aria-label="分类"
                     className="md3-select p-input-sm"
                     value={selectedEntry.categoryId}
-                    onChange={(e) => patchSelected({ categoryId: e.target.value })}
+                    onValueChange={(nextValue) => patchSelected({ categoryId: nextValue })}
                   >
                     {data.categories.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>
                     ))}
-                  </select>
+                  </AuraSelect>
                 </label>
                 <label className="p-field">
                   <span>优先级</span>
-                  <select
+                  <AuraSelect aria-label="优先级"
                     className="md3-select p-input-sm"
                     value={selectedEntry.priority}
-                    onChange={(e) => patchSelected({ priority: e.target.value as Priority })}
+                    onValueChange={(nextValue) => patchSelected({ priority: nextValue as Priority })}
                   >
                     {(['none', 'low', 'medium', 'high'] as const).map((p) => (
                       <option key={p} value={p}>
                         {PRIORITY_META[p].label}
                       </option>
                     ))}
-                  </select>
+                  </AuraSelect>
                 </label>
               </div>
 
@@ -638,11 +639,11 @@ export function TodoDetail({ dark, material, weekStartsOn = 'monday', onClose }:
               <div className="p-field-grid">
                 <label className="p-field">
                   <span>重复</span>
-                  <select
+                  <AuraSelect aria-label="重复"
                     className="md3-select p-input-sm"
                     value={selectedEntry.recurrence?.freq ?? 'none'}
-                    onChange={(e) => {
-                      const freq = e.target.value as RecurrenceFreq;
+                    onValueChange={(nextValue) => {
+                      const freq = nextValue as RecurrenceFreq;
                       patchSelected({
                         recurrence: freq === 'none' ? undefined : { freq, interval: 1 },
                       });
@@ -653,17 +654,17 @@ export function TodoDetail({ dark, material, weekStartsOn = 'monday', onClose }:
                         {RECURRENCE_LABELS[f]}
                       </option>
                     ))}
-                  </select>
+                  </AuraSelect>
                 </label>
                 <label className="p-field">
                   <span>提醒</span>
-                  <select
+                  <AuraSelect aria-label="提醒"
                     className="md3-select p-input-sm"
                     value={selectedEntry.reminderEnabled ? (selectedEntry.reminderMinutesBefore ?? 15) : ''}
-                    onChange={(e) =>
+                    onValueChange={(nextValue) =>
                       patchSelected({
-                        reminderEnabled: e.target.value !== '',
-                        reminderMinutesBefore: e.target.value === '' ? null : Number(e.target.value),
+                        reminderEnabled: nextValue !== '',
+                        reminderMinutesBefore: nextValue === '' ? null : Number(nextValue),
                       })
                     }
                   >
@@ -672,7 +673,7 @@ export function TodoDetail({ dark, material, weekStartsOn = 'monday', onClose }:
                         {opt.label}
                       </option>
                     ))}
-                  </select>
+                  </AuraSelect>
                 </label>
               </div>
 

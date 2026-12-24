@@ -36,7 +36,6 @@ import type { Props } from './DesktopTools';
 const actions: Hit[] = [
   {name:'使用引导',source:'快捷操作',action:'open-guide'},
   { name: '智能文件管理', source: '快捷操作', action: 'open-files' },
-  { name: '通知中心', source: '快捷操作', action: 'open-inbox' },
   { name: '切换布局', source: '快捷操作', action: 'open-layouts' },
   { name: '添加小组件', source: '快捷操作', action: 'open-widget-gallery' },
   { name: '打开设置', source: '快捷操作', action: 'open-settings' },

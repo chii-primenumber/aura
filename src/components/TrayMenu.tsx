@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  BookOpen, CalendarDays, ListTodo, StickyNote, CloudSun, Archive, Bell, Search, PanelsTopLeft, Files,
+  BookOpen, CalendarDays, ListTodo, StickyNote, CloudSun, Archive, Search, PanelsTopLeft, Files,
   Check,
   Eye,
   EyeOff,
@@ -196,7 +196,7 @@ export const TrayMenu: React.FC<TrayMenuProps> = ({ data, onClose, onCommand }) 
             <AuraBrandIcon palette={data.iconPalette} size={24} className="shrink-0" />
             <span className="text-[13.5px] font-semibold tracking-tight">Aura</span>
           </div>
-          <div className="md3-palette-chip" title={palettePreview.seed}>
+          <div className="md3-palette-chip" data-aura-tip={palettePreview.seed}>
             <span className="md3-swatch" style={{ background: palettePreview.primary }} />
             <span className="md3-swatch" style={{ background: palettePreview.secondary }} />
             <span className="md3-swatch" style={{ background: palettePreview.tertiary }} />
@@ -361,7 +361,7 @@ export const TrayMenu: React.FC<TrayMenuProps> = ({ data, onClose, onCommand }) 
               <span className="truncate">刷新壁纸与配色</span>
             </span>
           </button>
-          {([['open-search','全局搜索',Search],['open-inbox','通知中心',Bell],['open-files','智能文件管理',Files],['open-layouts','切换布局…',PanelsTopLeft],
+          {([['open-search','全局搜索',Search],['open-files','智能文件管理',Files],['open-layouts','切换布局…',PanelsTopLeft],
               ['new-desktop-files','添加桌面文件',Files],['new-weather-clock','新建天气时钟',CloudSun],
               ['new-calendar','新建日历',CalendarDays],['new-todo','新建待办',ListTodo],['new-memo','新建备忘录',StickyNote],['open-guide','使用引导',BookOpen]] as const).map(([id,label,Icon]) =>
             <button key={id} role="menuitem" data-tray-item className="md3-menu-item" onClick={() => fireAndClose(id)}>

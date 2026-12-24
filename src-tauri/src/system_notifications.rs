@@ -42,8 +42,7 @@ pub fn shutdown() {
 }
 
 fn changed(app: &AppHandle) {
-    let _ = app.emit_to("overlay", "aura://toast-change", ());
-    let _ = app.emit_to("main", "aura://system-activity", true);
+    let _ = app.emit_to("main", "aura://toast-change", ());
 }
 
 // Some unpackaged Windows builds allow reads but return ERROR_NOT_FOUND on
@@ -87,7 +86,7 @@ fn fallback(app: AppHandle, listener: Listener) -> Result<std::sync::mpsc::Sende
                         }
                     }
                 }
-                let delay = std::time::Duration::from_millis(1100 << failures);
+                let delay = std::time::Duration::from_millis(2500 << failures);
                 if rx.recv_timeout(delay) != Err(RecvTimeoutError::Timeout) {
                     return;
                 }
@@ -95,8 +94,7 @@ fn fallback(app: AppHandle, listener: Listener) -> Result<std::sync::mpsc::Sende
             let mut guard = LIVE.lock().unwrap();
             if rx.try_recv() == Err(std::sync::mpsc::TryRecvError::Empty) {
                 guard.take();
-                let _ = app.emit_to("overlay", "aura://toast-stopped", ());
-                let _ = app.emit_to("main", "aura://system-activity", false);
+                let _ = app.emit_to("main", "aura://toast-stopped", ());
             }
         })
         .map_err(|e| e.to_string())?;
@@ -109,8 +107,7 @@ pub async fn live_notifications(
     window: WebviewWindow,
     action: String,
 ) -> Result<String, String> {
-    if window.label() != "overlay" || (action == "enable" && !window.is_visible().unwrap_or(false))
-    {
+    if window.label() != "main" || (action == "enable" && !window.is_visible().unwrap_or(false)) {
         return Err("请打开通知中心".into());
     }
     tauri::async_runtime::spawn_blocking(move || {
@@ -146,7 +143,6 @@ pub async fn live_notifications(
             }
             "disable" => {
                 guard.take();
-                let _ = app.emit_to("main", "aura://system-activity", false);
             }
             "status" | "enable" => {}
             _ => return Err("无效的通知操作".into()),
@@ -262,31 +258,40 @@ fn extract(n: &UserNotification) -> Option<Toast> {
 pub async fn read_windows_notifications(
     window: WebviewWindow,
     app: AppHandle,
+    request_access: bool,
 ) -> Result<Vec<Toast>, String> {
-    if window.label() != "overlay" || !window.is_visible().unwrap_or(false) {
+    if window.label() != "main"
+        || (request_access && !window.is_visible().unwrap_or(false))
+        || (!request_access && LIVE.lock().unwrap().is_none())
+    {
         return Err("请在通知中心手动获取".into());
     }
-    let (tx, rx) = std::sync::mpsc::channel();
-    app.run_on_main_thread(move || {
-        let _ = tx.send(
-            Listener::Current()
-                .and_then(|l| {
-                    if l.GetAccessStatus()? == Access::Allowed {
-                        Ok(None)
-                    } else {
-                        l.RequestAccessAsync().map(Some)
-                    }
-                })
-                .map_err(failure),
-        );
-    })
-    .map_err(|e| e.to_string())?;
+    // Permission prompts need the UI thread. Background refreshes never prompt
+    // or marshal work onto the desktop event loop.
+    let permission = if request_access {
+        let (tx, rx) = std::sync::mpsc::channel();
+        app.run_on_main_thread(move || {
+            let result = Listener::Current().and_then(|listener| {
+                if listener.GetAccessStatus()? == Access::Allowed {
+                    Ok(None)
+                } else {
+                    listener.RequestAccessAsync().map(Some)
+                }
+            });
+            let _ = tx.send(result.map_err(failure));
+        })
+        .map_err(|e| e.to_string())?;
+        Some(rx)
+    } else {
+        None
+    };
     tauri::async_runtime::spawn_blocking(move || {
         let _apt = Apartment::init()?;
-        let permission = rx.recv().map_err(|_| "无法获取通知授权")??;
-        if let Some(permission) = permission {
-            if permission.join().map_err(failure)? != Access::Allowed {
-                return Err(DENIED.into());
+        if let Some(rx) = permission {
+            if let Some(request) = rx.recv().map_err(|_| "无法获取通知授权")?? {
+                if request.join().map_err(failure)? != Access::Allowed {
+                    return Err(DENIED.into());
+                }
             }
         }
         let listener = Listener::Current().map_err(failure)?;
@@ -301,7 +306,6 @@ pub async fn read_windows_notifications(
         let mut rows: Vec<_> = list.into_iter().filter_map(|v| extract(&v)).collect();
         rows.sort_by_key(|v| std::cmp::Reverse(v.time));
         rows.truncate(100);
-        let _ = window.emit_to("main", "aura://system-activity", false);
         Ok(rows)
     })
     .await

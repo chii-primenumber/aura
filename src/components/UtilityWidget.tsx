@@ -1,6 +1,5 @@
-import { invoke, isTauri } from '@tauri-apps/api/core';
-import { listen } from '@tauri-apps/api/event';
-import { Bell as InboxBell, Files as SmartFiles, Search as SearchIcon, PanelsTopLeft } from 'lucide-react';
+import { NotificationWidget, registerMailbox } from './NotificationCenter';
+import { Files as SmartFiles, Search as SearchIcon, PanelsTopLeft } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import type { MotionValue } from 'motion/react';
 import {
@@ -16,6 +15,8 @@ import {
   ChevronRight,
   Circle,
   CircleCheck,
+  CalendarDays,
+  List,
   ClipboardList,
   Cpu,
   Disc3,
@@ -55,7 +56,7 @@ import {
 import type { AppSettings, DesktopWidget, UtilityConfig, WallpaperInfo } from '../types';
 import { computeWidgetMetrics } from '../utils/layout';
 import { useSharedClock } from '../utils/useSharedClock';
-import { formatDateKey, getLunarInfo } from '../utils/lunar';
+import { formatDateKey, getLunarInfo, parseDateKey } from '../utils/lunar';
 import {
   PRIORITY_META,
   createSamplePlannerData,
@@ -122,6 +123,8 @@ function Calendar({
   style,
   cols,
   rows = 3,
+  list,
+  onSwitch,
   weekStartsOn = 'monday',
   sample,
   onOpen,
@@ -129,6 +132,8 @@ function Calendar({
   style: string;
   cols: number;
   rows?: number;
+  list: boolean;
+  onSwitch: () => void;
   weekStartsOn?: AppSettings['weekStartsOn'];
   sample?: boolean;
   onOpen?: (date?: string, view?: 'month' | 'week' | 'agenda') => void;
@@ -146,6 +151,70 @@ function Calendar({
   const headers = getWeekdayHeaders(weekStartsOn);
   const todayWeekdayChar = WEEKDAY_BY_JS_DAY[now.getDay()];
 
+  const switchLabel = list ? '返回原日历' : '查看日程和待办截止日期';
+  const switchButton = (
+    <button type="button" className="u-cal-switch" aria-label={switchLabel} data-aura-tip={switchLabel}
+      aria-pressed={list} onPointerDown={e => e.stopPropagation()}
+      onClick={e => { e.stopPropagation(); onSwitch(); }}>
+      {list ? <CalendarDays size={15} /> : <List size={16} />}
+    </button>
+  );
+  const upcoming = React.useMemo(() => {
+    if (!list) return null;
+    const end = new Date(year, month, today + 30);
+    const entries = getCalendarEntriesForRange(planner, todayKey, formatDateKey(end));
+    const dates = Array.from(new Set([todayKey, ...Object.keys(entries)])).sort();
+    return { entries, dates };
+  }, [list, planner, todayKey, year, month, today]);
+  if (upcoming) {
+    const { entries, dates } = upcoming;
+    const openDay = (e: React.MouseEvent, key: string) => {
+      e.stopPropagation();
+      if (!sample) onOpen?.(key, 'month');
+    };
+    return (
+      <div className="u-cal-list">
+        <div className="u-heading">
+          <span>{month + 1}月</span>
+          {switchButton}
+        </div>
+        <ScrollArea key={todayKey} className="min-w-0 flex-1" contentClassName="u-cal-groups" trackInset={2}>
+          {dates.map(key => {
+            const date = parseDateKey(key);
+            const isToday = key === todayKey;
+            return (
+              <div className="u-cal-group" key={key}>
+                <button className="u-cal-stamp" aria-current={isToday ? 'date' : undefined}
+                  aria-label={key} onClick={e => openDay(e, key)}>
+                  <small>{isToday ? '今天' : '周' + WEEKDAY_BY_JS_DAY[date.getDay()]}</small>
+                  <b>{date.getMonth() !== month ? (date.getMonth() + 1) + '/' : ''}{date.getDate()}</b>
+                </button>
+                <div className="u-cal-lines">
+                  {!entries[key] && <button className="u-cal-empty" onClick={e => openDay(e, key)}>暂无安排</button>}
+                  {entries[key]?.map(item => {
+                    const task = item.source === 'task';
+                    const time = item.allDay ? '' : item.startTime ?? '';
+                    const meta = task ? (time ? time + ' 截止' : '截止') : time;
+                    return (
+                      <button key={item.key} className="u-cal-line" data-done={item.done}
+                        style={{ '--entry': item.color } as React.CSSProperties}
+                        data-aura-tip={[item.title, meta, item.location].filter(Boolean).join(' · ')}
+                        onClick={e => openDay(e, key)}>
+                        {task && (item.done ? <CircleCheck size={12}/> : <Circle size={12}/>)}
+                        <span>{item.title}</span>
+                        {meta && <small>{meta}</small>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </ScrollArea>
+      </div>
+    );
+  }
+
   const agendaColumns = Math.max(1, Math.floor((cols * 92 - 100) / 208));
   const agendaRows = Math.max(1, 2 + (rows - 2) * 3);
   if (style === 'agenda' || (style === 'date' && cols >= 4 && rows >= 2)) {
@@ -161,6 +230,7 @@ function Calendar({
     return (
       <div className="u-cal-agenda">
         <div className="u-cal-badge">
+          {cols === 2 && switchButton}
           <span className="u-cal-badge-mon">{month + 1}月</span>
           <b data-shared={'date-'+todayKey} data-priority="2">{today}</b>
           <span className="u-cal-badge-wk">周{todayWeekdayChar}</span>
@@ -169,7 +239,8 @@ function Calendar({
         <div className="u-cal-agenda-side">
           <div className="u-cal-agenda-top">
             <strong>{year}年{month + 1}月</strong>
-            <span className="u-cal-week-pill">第{weekOfYear}周</span>
+            {cols >= 4 && <span className="u-cal-week-pill">第{weekOfYear}周</span>}
+            {cols !== 2 && switchButton}
           </div>
           <div className="u-cal-mini-week">
             {Array.from({ length: 7 }, (_, i) => {
@@ -237,6 +308,7 @@ function Calendar({
     const todayCount = (todayMap[todayKey] ?? []).filter((x) => !x.done).length;
     return (
       <div className="u-date">
+        {switchButton}
         <b data-shared={'date-'+todayKey} data-priority="2">{today}</b>
         <div>
           <span data-shared="month">
@@ -274,6 +346,7 @@ function Calendar({
           <small className="u-cal-head-lunar">{todayLunar.monthCn}</small>
         </span>
         <div className="u-nav" onPointerDown={(e) => e.stopPropagation()}>
+          {switchButton}
           <button aria-label={week ? '上一周' : '上个月'} onClick={(e) => { e.stopPropagation(); setOffset((n) => n - 1); }}>
             <ChevronLeft size={15} />
           </button>
@@ -1173,30 +1246,6 @@ function ControlCenter({
     const layout = controlCards(style, cols, rows, cfg);
     return state.battery == null && !cfg?.controlLayout ? layout.filter(c => c.id !== 'battery') : layout;
   }, [style, cols, rows, cfg, state.battery == null]);
-  const hasInbox = !sample && cards.some(card => card.id === 'inbox');
-  const [unread, setUnread] = useState(0);
-  const [systemActivity, setSystemActivity] = useState(false);
-  useEffect(() => {
-    if (!hasInbox || !isTauri()) return;
-    let live = true;
-    let version = 0;
-    const refresh = () => {
-      const request = ++version;
-      void invoke<number>('unread_count').then(n => {
-        if (live && request === version) setUnread(n);
-      }).catch(console.error);
-    };
-    const stops = [
-      listen<boolean>('aura://system-activity', e=>{if(live)setSystemActivity(e.payload);}),
-      listen<number>('aura://unread-count', e => {
-        version++;
-        if (live) setUnread(e.payload);
-      }),
-      listen('aura://data-dir-changed',refresh)
-    ];
-    refresh();
-    return () => { live = false; stops.forEach(p => void p.then(stop => stop())); };
-  }, [hasInbox]);
   const [confirmRecycle, setConfirmRecycle] = useState(false);
 
   useEffect(() => {
@@ -1314,16 +1363,6 @@ function ControlCenter({
       disabled: false,
       icon: (sz) => <Trash2 size={sz} />,
       onClick: handleRecycleClick,
-    },
-    inbox: {
-      id: 'inbox', label: '通知中心', active: false, stateful: false, disabled: false,
-      stateText: unread ? unread + ' 条未读' : undefined,
-      icon: sz => <span className="relative inline-flex"><InboxBell size={sz}/>
-        {systemActivity && !unread && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-[var(--md-sys-color-error)]"/>}
-        {unread>0 && <span className="absolute -right-2.5 -top-2 rounded-full px-1 text-[9px] font-bold leading-[13px] tabular-nums"
-          style={{background:'var(--md-sys-color-error)',color:'var(--md-sys-color-on-error)'}}>{unread>99?'99+':unread}</span>}
-      </span>,
-      onClick: () => window.dispatchEvent(new CustomEvent('aura-tool', {detail: {id: widget.id, tool: 'inbox'}})),
     },
     files: {
       id: 'files', label: '智能文件管理', active: false, stateful: false, disabled: false,
@@ -1728,6 +1767,11 @@ function LiveMailCard({
 }) {
   const selectedAccountId = (widget.config as UtilityConfig)?.mailAccountId || UNIFIED_ACCOUNT_ID;
   const inbox = useMailInbox(selectedAccountId);
+  const badge = getWidgetStyleId(widget) === 'badge' && widget.rows < 3 && (widget.rows === 1 || widget.cols < 5);
+  useEffect(() => {
+    const latest = inbox.messages.find(message => !message.seen) ?? inbox.messages[0];
+    return registerMailbox(widget.id, badge && latest ? [latest] : inbox.messages);
+  }, [widget.id, badge, inbox.messages]);
   const accounts = useMailAccounts();
   return (
     <MailCard
@@ -2150,6 +2194,8 @@ export function UtilityFace(props: Card) {
       >
         {kind === 'calendar' ? (
           <Calendar
+            list={!!(widget.config as UtilityConfig)?.calendarList}
+            onSwitch={() => props.onChange?.({ calendarList: !(widget.config as UtilityConfig)?.calendarList })}
             style={style}
             rows={rows}
             cols={cols}
@@ -2169,6 +2215,8 @@ export function UtilityFace(props: Card) {
           ) : (
             <LiveMonitor widget={widget} />
           )
+        ) : kind === 'notifications' ? (
+          <NotificationWidget compact={cols === 2} unreadOnly={style === 'unread'} sample={sample} />
         ) : kind === 'controls' ? (
           sample ? (
             <ControlCenter widget={widget} state={exampleControlCenter} sample />

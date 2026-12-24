@@ -1,3 +1,4 @@
+import { AuraSelect } from './AuraSelect';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   Bell,
@@ -854,46 +855,46 @@ export function CalendarDetail({
               <div className="p-field-grid">
                 <label className="p-field">
                   <span>分类</span>
-                  <select
+                  <AuraSelect aria-label="分类"
                     className="md3-select p-input-sm"
                     value={editor.categoryId}
-                    onChange={(e) => setEditor({ ...editor, categoryId: e.target.value })}
+                    onValueChange={(nextValue) => setEditor({ ...editor, categoryId: nextValue })}
                   >
                     {data.categories.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>
                     ))}
-                  </select>
+                  </AuraSelect>
                 </label>
                 <label className="p-field">
                   <span>优先级</span>
-                  <select
+                  <AuraSelect aria-label="优先级"
                     className="md3-select p-input-sm"
                     value={editor.priority}
-                    onChange={(e) => setEditor({ ...editor, priority: e.target.value as Priority })}
+                    onValueChange={(nextValue) => setEditor({ ...editor, priority: nextValue as Priority })}
                   >
                     {(['none', 'low', 'medium', 'high'] as const).map((p) => (
                       <option key={p} value={p}>
                         {PRIORITY_META[p].label}
                       </option>
                     ))}
-                  </select>
+                  </AuraSelect>
                 </label>
               </div>
 
               <div className="p-field-grid">
                 <label className="p-field">
                   <span>重复</span>
-                  <select
+                  <AuraSelect aria-label="重复"
                     className="md3-select p-input-sm"
                     value={editor.recurrence.freq}
-                    onChange={(e) =>
+                    onValueChange={(nextValue) =>
                       setEditor({
                         ...editor,
                         recurrence: {
                           ...editor.recurrence,
-                          freq: e.target.value as RecurrenceFreq,
+                          freq: nextValue as RecurrenceFreq,
                           interval: editor.recurrence.interval || 1,
                         },
                       })
@@ -904,17 +905,17 @@ export function CalendarDetail({
                         {RECURRENCE_LABELS[f]}
                       </option>
                     ))}
-                  </select>
+                  </AuraSelect>
                 </label>
                 <label className="p-field">
                   <span>提醒</span>
-                  <select
+                  <AuraSelect aria-label="提醒"
                     className="md3-select p-input-sm"
                     value={editor.reminderMinutesBefore ?? ''}
-                    onChange={(e) =>
+                    onValueChange={(nextValue) =>
                       setEditor({
                         ...editor,
-                        reminderMinutesBefore: e.target.value === '' ? null : Number(e.target.value),
+                        reminderMinutesBefore: nextValue === '' ? null : Number(nextValue),
                       })
                     }
                   >
@@ -923,7 +924,7 @@ export function CalendarDetail({
                         {opt.label}
                       </option>
                     ))}
-                  </select>
+                  </AuraSelect>
                 </label>
               </div>
 
